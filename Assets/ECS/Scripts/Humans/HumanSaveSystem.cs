@@ -167,26 +167,49 @@ namespace ECS.Humans
         private void MigrateLegacySurfaceCoordinates(HumanWorldSaveData data)
         {
             Vector3 offset = population.SurfaceOrigin;
+            bool alreadySurfaceAligned = false;
             if (data.humans != null)
             {
                 for (int i = 0; i < data.humans.Count; i++)
                 {
                     HumanAgent human = data.humans[i];
-                    if (human == null) continue;
-                    human.worldPosition += offset;
-                    if (human.hasManualDestination) human.manualDestination += offset;
+                    if (human != null && human.worldPosition.sqrMagnitude > offset.sqrMagnitude * 0.25f)
+                    {
+                        alreadySurfaceAligned = true;
+                        break;
+                    }
                 }
             }
-            if (data.worldResources != null)
+            if (!alreadySurfaceAligned && data.worldResources != null)
             {
                 IReadOnlyList<WorldResourceNode> nodes = data.worldResources.Nodes;
                 for (int i = 0; i < nodes.Count; i++)
-                    if (nodes[i] != null) nodes[i].position += offset;
+                    if (nodes[i] != null && nodes[i].position.sqrMagnitude > offset.sqrMagnitude * 0.25f)
+                    {
+                        alreadySurfaceAligned = true;
+                        break;
+                    }
             }
-            if (data.settlement != null) data.settlement.center += offset;
+            if (!alreadySurfaceAligned)
+            {
+                if (data.humans != null)
+                    for (int i = 0; i < data.humans.Count; i++)
+                    {
+                        HumanAgent human = data.humans[i];
+                        if (human == null) continue;
+                        human.worldPosition += offset;
+                        if (human.hasManualDestination) human.manualDestination += offset;
+                    }
+                if (data.worldResources != null)
+                {
+                    IReadOnlyList<WorldResourceNode> nodes = data.worldResources.Nodes;
+                    for (int i = 0; i < nodes.Count; i++)
+                        if (nodes[i] != null) nodes[i].position += offset;
+                }
+                if (data.settlement != null) data.settlement.center += offset;
+            }
             data.formatVersion = 5;
         }
-
         private void OnApplicationPause(bool paused)
         {
             if (paused && initialized) SaveNow();
