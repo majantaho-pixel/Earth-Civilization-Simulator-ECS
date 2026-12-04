@@ -49,6 +49,47 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void ProductionRejectsNegativeIngredientsWithoutChangingInventory()
+        {
+            var inventory = new ProductionInventory();
+            inventory.Add("wood", 10f);
+            var recipe = new ProductionRecipe
+            {
+                outputGood = "plank",
+                outputAmount = 1f,
+                workHours = 1f,
+                inputs = new List<GoodAmount> { new GoodAmount { good = "wood", amount = -2f } }
+            };
+
+            Assert.IsFalse(inventory.Run(recipe, 1f, 1f));
+            Assert.AreEqual(10f, inventory.Get("wood"), 0.001f);
+            Assert.AreEqual(0f, inventory.Get("plank"), 0.001f);
+            Assert.IsFalse(inventory.TryConsume("wood", -5f));
+        }
+
+        [Test]
+        public void ProductionAggregatesDuplicateIngredientsBeforeConsuming()
+        {
+            var inventory = new ProductionInventory();
+            inventory.Add("wood", 10f);
+            var recipe = new ProductionRecipe
+            {
+                outputGood = "plank",
+                outputAmount = 1f,
+                workHours = 1f,
+                inputs = new List<GoodAmount>
+                {
+                    new GoodAmount { good = "wood", amount = 6f },
+                    new GoodAmount { good = "wood", amount = 6f }
+                }
+            };
+
+            Assert.IsTrue(inventory.Run(recipe, 2f, 1f));
+            Assert.AreEqual(0f, inventory.Get("wood"), 0.001f);
+            Assert.AreEqual(10f / 12f, inventory.Get("plank"), 0.001f);
+        }
+
+        [Test]
         public void GovernanceAndEcosystemAdvanceDeterministically()
         {
             var government = new GovernanceState();
