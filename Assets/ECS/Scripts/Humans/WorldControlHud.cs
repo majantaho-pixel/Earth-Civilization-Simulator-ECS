@@ -39,7 +39,7 @@ namespace ECS.Humans
             if (panelRect.Contains(guiPoint)) return;
             Ray ray = Camera.main.ScreenPointToRay(screenPoint);
             if (Physics.Raycast(ray, out RaycastHit hit, 10000f))
-                controls.MoveSelectedHuman(hit.point + hit.normal * 0.8f);
+                controls.MoveSelectedHuman(hit.point + hit.normal * 0.1f);
         }
 
         private void OnGUI()
