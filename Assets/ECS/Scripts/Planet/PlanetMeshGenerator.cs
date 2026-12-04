@@ -14,6 +14,8 @@ namespace ECS.Planet
         [SerializeField, Range(0.001f, 0.2f)] private float detailScale = 0.045f;
         private Mesh generatedMesh;
 
+        public float PlanetRadius => settings != null ? settings.Radius : 1000f;
+
         private void Awake() { if (generateOnAwake) Generate(); }
 
         [ContextMenu("Generate Planet")]
