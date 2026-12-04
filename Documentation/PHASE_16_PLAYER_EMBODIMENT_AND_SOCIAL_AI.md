@@ -1,0 +1,35 @@
+# Phase 16 — Embodied Player, Social Interaction and Knowledge Exchange
+
+## Player fantasy
+The player is a persistent human resident of the simulation, not a detached camera. The player has a HumanAgent identity and participates in the population. The player can switch between planetary observer controls and first-person embodiment.
+
+## Controls in the prototype
+- V: enter/leave first-person mode.
+- WASD: walk across the spherical surface.
+- Mouse: look around.
+- Space: jump.
+- T: teleport to the surface point at the centre of the view.
+- E: speak with the nearest person in interaction range.
+- F: join the nearby person's current work activity.
+
+## Implemented foundations
+- Persistent player-controlled HumanAgent identity in the population and save data.
+- First-person camera, spherical surface movement, radial gravity/jump prototype, and visible first-person hand/forearm placeholders.
+- Teleport-to-surface API and centre-screen raycast teleport input.
+- Proximity conversation that reports an agent's current activity and one known fact.
+- Bounded per-agent fact memory and bidirectional knowledge exchange.
+- Player work participation copies a nearby worker's activity state.
+- AI scheduling skips player-controlled agents so autonomous planning does not overwrite direct player control.
+- First-person camera mode disables planetary orbit controls; V returns to observer camera controls.
+
+## Important limits
+- The dialogue system is deterministic and fact-grounded, not an LLM or open-ended natural-language conversation.
+- Knowledge items are simple strings; no scientific evidence graph, source citations, uncertainty model or peer-review system yet.
+- Work participation currently joins an activity state; detailed first-person tools, hand animations, object manipulation, crafting and shared work progress remain future phases.
+- Hands are primitive placeholders, not realistic arms/hands. The player body is intentionally hidden in first person.
+- Surface movement is a prototype and does not yet provide collision-aware terrain navigation, slopes, stairs, buildings interiors or vehicles.
+- Teleport currently targets the visible planet collider, not arbitrary interiors or inaccessible coordinates.
+- Touch UI, virtual joystick, mobile look controls, accessibility remapping and polished interaction UI remain to be built.
+
+## Acceptance tests and validation
+Source-level tests are planned for player identity, teleport surface projection, dialogue range and knowledge exchange. Unity compilation, play-mode testing, animation validation, Android touch testing and performance profiling have not been performed.
