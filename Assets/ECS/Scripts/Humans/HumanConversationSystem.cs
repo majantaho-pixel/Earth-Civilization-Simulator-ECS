@@ -14,7 +14,6 @@ namespace ECS.Humans
         [SerializeField] private FirstPersonPlayerController player;
         [SerializeField] private SocialCognitionSystem socialCognition;
         [SerializeField, Min(1f)] private float interactionRadius = 4f;
-        [SerializeField, Min(0f)] private float knowledgeExchangeRadius = 12f;
         [SerializeField] private int maxKnownFacts = 64;
         private string lastConversation = "Approach a person and press E to talk.";
         private string lastSpeaker = "";
