@@ -7,7 +7,7 @@ Source implementation added and integrated into the generated Unity demo scene. 
 - Persistent per-agent social relationship records keyed by the other agent's stable ID.
 - Trust, familiarity and respect values, plus positive/negative interaction counters.
 - Bounded autobiographical social memories with a simulation-day timestamp and importance value.
-- Initial social goals: learn useful knowledge, build trusting relationships and cooperate with the community.
+- Initial social goals: learn useful knowledge, build trusting relationships, cooperate with the community and collaborate on shared research.
 - Deterministic dialogue selection grounded in the listener's known facts, current activity, needs and relationship state.
 - Direct conversations, knowledge exchange and player work participation update social records and goal progress.
 - When a research discovery completes, participating researchers record a shared collaboration memory and advance their collaborative-research goal.
