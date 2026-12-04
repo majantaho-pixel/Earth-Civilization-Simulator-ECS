@@ -45,6 +45,30 @@ namespace ECS.Tests
             }
         }
 
+
+        [Test]
+        public void SharedResearchCreatesCollaborationMemoryAndAdvancesGoal()
+        {
+            var first = HumanAgent.CreateFounder("A", BiologicalSex.Male, Vector3.zero, 11);
+            var second = HumanAgent.CreateFounder("B", BiologicalSex.Female, Vector3.one, 12);
+            var host = new GameObject("Research Collaboration Test");
+            try
+            {
+                host.AddComponent<SocialCognitionSystem>().RecordResearchCollaboration(
+                    new System.Collections.Generic.List<HumanAgent> { first, second }, "fire-making");
+
+                Assert.AreEqual(1, first.socialMemories.Count);
+                Assert.AreEqual(1, second.socialMemories.Count);
+                Assert.AreEqual(HumanSocialGoalType.CollaborateResearch, first.socialGoals[3].type);
+                Assert.Greater(first.socialGoals[3].progress, 0f);
+                Assert.Greater(second.socialGoals[3].progress, 0f);
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+            }
+        }
+
         [Test]
         public void SocialStateSurvivesJsonSerialization()
         {
