@@ -1,0 +1,38 @@
+name: Project validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-project:
+    name: Validate project structure and assembly references
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Unity project configuration
+        run: python Tools/validate_unity_project.py
+
+      - name: Validate JSON files
+        run: |
+          python - <<'PY'
+          import json
+          import pathlib
+          files = list(pathlib.Path("Assets").rglob("*.asmdef"))
+          files += list(pathlib.Path("Packages").rglob("*.json"))
+          for path in files:
+              json.loads(path.read_text(encoding="utf-8"))
+              print(f"OK {path}")
+          PY
