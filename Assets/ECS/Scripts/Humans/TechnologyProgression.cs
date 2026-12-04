@@ -69,6 +69,11 @@ namespace ECS.Humans
         public bool TryBeginResearch(string id, int population, HumanResourcePool resources, out string reason)
         {
             reason = string.Empty;
+            if (!string.IsNullOrEmpty(ActiveResearchId))
+            {
+                reason = "Another technology is already being researched.";
+                return false;
+            }
             TechnologyDefinition definition;
             if (!definitions.TryGetValue(id, out definition))
             {
