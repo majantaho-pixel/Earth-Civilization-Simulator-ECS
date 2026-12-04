@@ -6,8 +6,8 @@ namespace ECS.Humans
 {
     /// <summary>
     /// Tick-driven starter population loop. Needs, decisions and abstract camp-stock actions
-    /// execute here. There is not yet spatial perception, movement, physical gathering,
-    /// reproduction, family simulation, animation or construction.
+    /// execute here. Spatial perception, movement, physical gathering, animation and
+    /// construction are not implemented yet.
     /// </summary>
     public sealed class HumanSimulationSystem : MonoBehaviour
     {
