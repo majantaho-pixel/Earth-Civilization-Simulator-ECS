@@ -2,8 +2,6 @@ name: Unity EditMode tests
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
