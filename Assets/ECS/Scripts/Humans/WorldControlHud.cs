@@ -9,6 +9,7 @@ namespace ECS.Humans
         [SerializeField] private WorldControlSystem controls;
         [SerializeField] private HumanSimulationSystem population;
         [SerializeField] private FirstPersonPlayerController player;
+        [SerializeField] private CharacterExplorationAccessSystem explorationAccess;
         [SerializeField] private AdvancedWorldSimulationSystem advancedWorld;
         [SerializeField] private HumanSaveSystem saveSystem;
         private string renameInput = string.Empty;
@@ -21,6 +22,7 @@ namespace ECS.Humans
             if (controls == null) controls = FindFirstObjectByType<WorldControlSystem>();
             if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
             if (player == null) player = FindFirstObjectByType<FirstPersonPlayerController>();
+            if (explorationAccess == null) explorationAccess = FindFirstObjectByType<CharacterExplorationAccessSystem>();
             if (advancedWorld == null) advancedWorld = FindFirstObjectByType<AdvancedWorldSimulationSystem>();
             if (saveSystem == null) saveSystem = FindFirstObjectByType<HumanSaveSystem>();
         }
@@ -88,7 +90,17 @@ namespace ECS.Humans
             scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.Width(280f),
                 GUILayout.Height(Mathf.Max(160f, panelRect.height - 20f)));
             GUILayout.Label("EARTH CIVILIZATION SIMULATOR");
-            GUILayout.Label("Mode: " + controls.Mode);
+            GUILayout.Label("Mode: Civilization Overview (Free)");
+            if (player != null && GUILayout.Button("ENTER CHARACTER EXPLORATION"))
+                player.SetFirstPerson(true);
+            if (explorationAccess != null)
+            {
+                GUILayout.Label("Free time: " + (explorationAccess.FreeSecondsRemaining / 60d).ToString("0.0") + " min");
+                GUILayout.Label("Rewarded time: " + (explorationAccess.RewardedSecondsRemaining / 60d).ToString("0.0") + " min");
+                GUILayout.Label(explorationAccess.StatusMessage);
+                if (explorationAccess.RewardedAdsToday < 3)
+                    GUILayout.Label("Optional rewarded ads: " + explorationAccess.RewardedAdsToday + "/3 (AdMob integration pending)");
+            }
             GUILayout.Label("Population: " + population.Humans.Count);
             GUILayout.Label("Era: " + population.Technology.CurrentEra);
             if (advancedWorld != null && advancedWorld.State != null)
