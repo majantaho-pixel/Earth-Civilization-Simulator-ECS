@@ -25,7 +25,7 @@ namespace ECS.Humans
             if (saveSystem == null) saveSystem = FindFirstObjectByType<HumanSaveSystem>();
         }
 
-        private readonly Rect panelRect = new Rect(12f, 12f, 300f, 570f);
+        private Rect PanelRect => new Rect(12f, 12f, 300f, Mathf.Max(180f, Screen.height - 24f));
 
         private void Update()
         {
@@ -48,7 +48,7 @@ namespace ECS.Humans
 
             if (!pressed) return;
             Vector2 guiPoint = new Vector2(screenPoint.x, Screen.height - screenPoint.y);
-            if (panelRect.Contains(guiPoint)) return;
+            if (PanelRect.Contains(guiPoint)) return;
             Ray ray = Camera.main.ScreenPointToRay(screenPoint);
             if (Physics.Raycast(ray, out RaycastHit hit, 10000f))
             {
@@ -83,8 +83,10 @@ namespace ECS.Humans
         private void OnGUI()
         {
             if (controls == null || population == null || (player != null && player.IsFirstPerson)) return;
+            Rect panelRect = PanelRect;
             GUILayout.BeginArea(panelRect, GUI.skin.box);
-            scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.Width(280f), GUILayout.Height(550f));
+            scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.Width(280f),
+                GUILayout.Height(Mathf.Max(160f, panelRect.height - 20f)));
             GUILayout.Label("EARTH CIVILIZATION SIMULATOR");
             GUILayout.Label("Mode: " + controls.Mode);
             GUILayout.Label("Population: " + population.Humans.Count);
