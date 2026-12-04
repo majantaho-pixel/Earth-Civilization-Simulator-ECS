@@ -131,10 +131,12 @@ namespace ECS.Humans
                 throw new ArgumentOutOfRangeException(nameof(amount));
             if (goods == null) goods = new List<GoodAmount>();
             GoodAmount x = Find(good);
+            float updatedAmount = (x == null ? 0f : x.amount) + amount;
+            if (!IsFinite(updatedAmount)) throw new InvalidOperationException("Inventory amount overflowed.");
             if (x == null) { x = new GoodAmount { good = good }; goods.Add(x); }
-            x.amount += amount;
-            if (!IsFinite(x.amount)) throw new InvalidOperationException("Inventory amount overflowed.");
+            x.amount = updatedAmount;
         }
+
         public bool TryConsume(string good, float amount)
         {
             if (string.IsNullOrWhiteSpace(good) || !IsFinite(amount) || amount < 0f) return false;
@@ -143,6 +145,7 @@ namespace ECS.Humans
             x.amount = Mathf.Max(0f, x.amount - amount);
             return true;
         }
+
         public bool Run(ProductionRecipe recipe, float workers, float availableHours)
         {
             if (recipe == null || string.IsNullOrWhiteSpace(recipe.outputGood) ||
@@ -157,33 +160,63 @@ namespace ECS.Humans
             float batches = Mathf.Min(workers * availableHours / recipe.workHours, 100000f);
             if (!IsFinite(batches) || batches <= 0f) return false;
 
-            // Validate every ingredient before changing inventory, so a malformed recipe
-            // cannot create goods, increase stock with negative inputs, or partially consume.
+            // Validate all ingredients first; then aggregate duplicate goods before
+            // calculating batches, preventing partial consumption and negative-input exploits.
             for (int i = 0; i < recipe.inputs.Count; i++)
             {
                 GoodAmount input = recipe.inputs[i];
                 if (input == null || string.IsNullOrWhiteSpace(input.good) ||
                     !IsFinite(input.amount) || input.amount <= 0f) return false;
-                batches = Mathf.Min(batches, Get(input.good) / input.amount);
+            }
+
+            for (int i = 0; i < recipe.inputs.Count; i++)
+            {
+                GoodAmount input = recipe.inputs[i];
+                bool firstOccurrence = true;
+                for (int j = 0; j < i; j++)
+                    if (recipe.inputs[j].good == input.good) { firstOccurrence = false; break; }
+                if (!firstOccurrence) continue;
+
+                float requiredPerBatch = 0f;
+                for (int j = i; j < recipe.inputs.Count; j++)
+                    if (recipe.inputs[j].good == input.good) requiredPerBatch += recipe.inputs[j].amount;
+                if (!IsFinite(requiredPerBatch) || requiredPerBatch <= 0f) return false;
+                batches = Mathf.Min(batches, Get(input.good) / requiredPerBatch);
             }
             if (!IsFinite(batches) || batches <= 0f) return false;
 
             float output = recipe.outputAmount * batches;
             float wages = workers * availableHours * Mathf.Max(0f, wagePerWorkerHour);
             if (!IsFinite(output) || output <= 0f || !IsFinite(wages)) return false;
+            GoodAmount existingOutput = Find(recipe.outputGood);
+            if (existingOutput != null && !IsFinite(existingOutput.amount + output)) return false;
 
+            // All inputs and output have been preflighted; these mutations now form one transaction.
             for (int i = 0; i < recipe.inputs.Count; i++)
-                if (!TryConsume(recipe.inputs[i].good, recipe.inputs[i].amount * batches))
-                    return false;
+            {
+                GoodAmount input = recipe.inputs[i];
+                bool firstOccurrence = true;
+                for (int j = 0; j < i; j++)
+                    if (recipe.inputs[j].good == input.good) { firstOccurrence = false; break; }
+                if (!firstOccurrence) continue;
+
+                float requiredPerBatch = 0f;
+                for (int j = i; j < recipe.inputs.Count; j++)
+                    if (recipe.inputs[j].good == input.good) requiredPerBatch += recipe.inputs[j].amount;
+                if (!TryConsume(input.good, requiredPerBatch * batches))
+                    throw new InvalidOperationException("Prevalidated production inventory changed unexpectedly.");
+            }
 
             Add(recipe.outputGood, output);
             treasury -= wages * (1f - Mathf.Clamp01(taxRate));
             return true;
         }
+
         private static bool IsFinite(float value)
         {
             return !float.IsNaN(value) && !float.IsInfinity(value);
         }
+
         private GoodAmount Find(string good)
         {
             if (goods == null) goods = new List<GoodAmount>();
