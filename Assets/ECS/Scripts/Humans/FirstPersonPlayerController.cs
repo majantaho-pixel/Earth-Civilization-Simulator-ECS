@@ -14,6 +14,7 @@ namespace ECS.Humans
         [SerializeField] private HumanSimulationSystem population;
         [SerializeField] private PlanetaryCameraController orbitCamera;
         [SerializeField] private HumanConversationSystem conversations;
+        [SerializeField] private CharacterExplorationAccessSystem explorationAccess;
 
         [Header("Movement")]
         [SerializeField, Min(0.1f)] private float walkSpeed = 4.2f;
@@ -68,6 +69,7 @@ namespace ECS.Humans
             if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
             if (orbitCamera == null) orbitCamera = FindFirstObjectByType<PlanetaryCameraController>();
             if (conversations == null) conversations = FindFirstObjectByType<HumanConversationSystem>();
+            if (explorationAccess == null) explorationAccess = FindFirstObjectByType<CharacterExplorationAccessSystem>();
             if (playerCamera == null || planet == null || population == null)
             {
                 Debug.LogError("FirstPersonPlayerController requires camera, planet and population systems.", this);
@@ -136,6 +138,13 @@ namespace ECS.Humans
 
         public void SetFirstPerson(bool enabledState)
         {
+            if (enabledState && explorationAccess != null && !explorationAccess.TryBeginExploration())
+            {
+                firstPerson = false;
+                return;
+            }
+            if (!enabledState && explorationAccess != null)
+                explorationAccess.EndExploration();
             firstPerson = enabledState;
             if (orbitCamera != null) orbitCamera.enabled = !enabledState;
             Cursor.lockState = enabledState && Application.isEditor ? CursorLockMode.Locked : CursorLockMode.None;
