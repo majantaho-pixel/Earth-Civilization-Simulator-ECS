@@ -59,6 +59,11 @@ namespace ECS.Humans
             GUILayout.Label("Mode: " + controls.Mode);
             GUILayout.Label("Population: " + population.Humans.Count);
             GUILayout.Label("Era: " + population.Technology.CurrentEra);
+            if (advancedWorld != null && advancedWorld.State != null)
+            {
+                GUILayout.Label("Wildlife species: " + advancedWorld.State.wildlife.Count);
+                GUILayout.Label("Nations: " + advancedWorld.State.nations.Count);
+            }
             HumanAgent selected = controls.GetSelectedHuman();
             GUILayout.Label("Selected: " + (selected != null ? selected.displayName : "None"));
 
