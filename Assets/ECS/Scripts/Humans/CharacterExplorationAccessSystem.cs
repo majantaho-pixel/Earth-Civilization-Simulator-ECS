@@ -13,7 +13,7 @@ namespace ECS.Humans
     {
         private const string Prefix = "ECS.Exploration.";
         private const double DailyFreeSeconds = 300d;
-        private const double[] RewardSeconds = { 0d, 180d, 180d, 240d };
+        private static readonly double[] RewardSeconds = { 0d, 180d, 180d, 240d };
         private const double MinimumResetIntervalSeconds = 20d * 60d * 60d;
         private const double MaximumTrustedClockStepSeconds = 36d * 60d * 60d;
 
@@ -135,13 +135,26 @@ namespace ECS.Humans
             statusMessage = "Rewarded ad unavailable. Existing exploration time is unchanged.";
         }
 
+        public static double GetRewardSecondsForAdCount(int completedAds)
+        {
+            if (completedAds < 1 || completedAds > 3) return 0d;
+            return RewardSeconds[completedAds];
+        }
+
+        public static void ConsumeTime(ref double freeSeconds, ref double rewardedSeconds, double elapsedSeconds)
+        {
+            if (double.IsNaN(elapsedSeconds) || double.IsInfinity(elapsedSeconds) || elapsedSeconds <= 0d) return;
+            freeSeconds = Math.Max(0d, freeSeconds);
+            rewardedSeconds = Math.Max(0d, rewardedSeconds);
+            double freeUse = Math.Min(freeSeconds, elapsedSeconds);
+            freeSeconds -= freeUse;
+            double remainder = elapsedSeconds - freeUse;
+            if (remainder > 0d) rewardedSeconds = Math.Max(0d, rewardedSeconds - remainder);
+        }
+
         private void ConsumeActiveTime(double seconds)
         {
-            double freeUse = Math.Min(freeSecondsRemaining, seconds);
-            freeSecondsRemaining = Math.Max(0d, freeSecondsRemaining - freeUse);
-            double remainder = seconds - freeUse;
-            if (remainder > 0d)
-                rewardedSecondsRemaining = Math.Max(0d, rewardedSecondsRemaining - remainder);
+            ConsumeTime(ref freeSecondsRemaining, ref rewardedSecondsRemaining, seconds);
         }
 
         private void RefreshDailyAllowance()
@@ -166,6 +179,13 @@ namespace ECS.Humans
             {
                 freeSecondsRemaining = DailyFreeSeconds;
                 rewardedAdsToday = 0;
+                lastFreeResetUtcTicks = now;
+                SaveLedger();
+            }
+            else if (elapsedSeconds > MaximumTrustedClockStepSeconds)
+            {
+                // Do not award a reset after a suspicious clock jump; rebase the
+                // local clock window so legitimate future days can recover.
                 lastFreeResetUtcTicks = now;
                 SaveLedger();
             }
