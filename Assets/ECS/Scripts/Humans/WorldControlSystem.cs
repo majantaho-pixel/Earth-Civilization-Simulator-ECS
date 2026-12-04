@@ -12,6 +12,7 @@ namespace ECS.Humans
         [SerializeField] private HumanSimulationSystem population;
         [SerializeField] private SimulationDriver simulation;
         [SerializeField] private PlanetaryCameraController planetaryCamera;
+        [SerializeField] private CharacterExplorationAccessSystem explorationAccess;
 
         public WorldControlMode Mode { get; private set; } = WorldControlMode.Observer;
         public string SelectedHumanId { get; private set; }
@@ -22,6 +23,7 @@ namespace ECS.Humans
             if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
             if (simulation == null) simulation = FindFirstObjectByType<SimulationDriver>();
             if (planetaryCamera == null) planetaryCamera = FindFirstObjectByType<PlanetaryCameraController>();
+            if (explorationAccess == null) explorationAccess = FindFirstObjectByType<CharacterExplorationAccessSystem>();
             if (population != null && population.Humans.Count > 0)
                 SelectedHumanId = population.Humans[0].id;
         }
@@ -38,6 +40,7 @@ namespace ECS.Humans
         {
             if (simulation == null || float.IsNaN(multiplier) || float.IsInfinity(multiplier) || multiplier < 0f) return;
             simulation.SetSimulationSpeed(multiplier);
+            if (explorationAccess != null) explorationAccess.SetGameplayPaused(multiplier <= 0f);
             if (multiplier > 0f) speedBeforePause = multiplier;
         }
 
@@ -47,9 +50,9 @@ namespace ECS.Humans
             if (simulation.Clock.SpeedMultiplier > 0f)
             {
                 speedBeforePause = simulation.Clock.SpeedMultiplier;
-                simulation.SetSimulationSpeed(0f);
+                SetSpeed(0f);
             }
-            else simulation.SetSimulationSpeed(Mathf.Max(0.1f, speedBeforePause));
+            else SetSpeed(Mathf.Max(0.1f, speedBeforePause));
         }
 
         public bool SelectHuman(string id)
