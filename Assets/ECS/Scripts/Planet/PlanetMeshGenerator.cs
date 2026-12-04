@@ -62,7 +62,7 @@ namespace ECS.Planet
                     float proceduralLand = Mathf.SmoothStep(0f, 1f,
                         Mathf.InverseLerp(seaLevel - 0.045f, seaLevel + 0.045f, continental));
                     float latitudeDegrees = vv * 180f - 90f;
-                    float longitudeDegrees = uu * 360f - 180f;
+                    float longitudeDegrees = uu * 360f;
                     bool geographicLand = EarthGeographyData.IsLand(latitudeDegrees, longitudeDegrees);
                     float landMask = useEarthInspiredGeography ? (geographicLand ? 1f : 0f) : proceduralLand;
                     float river = useEarthInspiredGeography && geographicLand
