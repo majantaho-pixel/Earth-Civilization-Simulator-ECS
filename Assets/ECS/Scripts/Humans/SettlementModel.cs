@@ -87,6 +87,13 @@ namespace ECS.Humans
             return true;
         }
 
+        public float GetRecommendedWoodRequirement(int population)
+        {
+            if (BuildingCount(SettlementBuildingKind.Shelter) == 0) return 12f;
+            if (population >= 4 && BuildingCount(SettlementBuildingKind.Farm) == 0) return 15f;
+            if (population >= 6 && BuildingCount(SettlementBuildingKind.Storehouse) == 0) return 20f;
+            return -1f;
+        }
         public bool TryStartRecommendedProject(int population, HumanResourcePool resources, out string reason)
         {
             if (BuildingCount(SettlementBuildingKind.Shelter) == 0)
