@@ -15,6 +15,8 @@ namespace ECS.Humans
         [SerializeField, Min(1f)] private float interactionRadius = 4f;
         [SerializeField, Min(0f)] private float knowledgeExchangeRadius = 12f;
         [SerializeField] private int maxKnownFacts = 64;
+        [SerializeField, Min(0.5f)] private float autonomousExchangeInterval = 8f;
+        private float exchangeTimer;
         private string lastConversation = "Approach a person and press E to talk.";
         private string lastSpeaker = "";
         public string LastConversation { get { return lastConversation; } }
@@ -24,6 +26,26 @@ namespace ECS.Humans
         {
             if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
             if (player == null) player = FindFirstObjectByType<FirstPersonPlayerController>();
+        }
+
+        private void Update()
+        {
+            exchangeTimer += Time.deltaTime;
+            if (exchangeTimer < autonomousExchangeInterval || population == null) return;
+            exchangeTimer = 0f;
+            IReadOnlyList<HumanAgent> humans = population.Humans;
+            for (int i = 0; i < humans.Count; i++)
+            {
+                HumanAgent first = humans[i];
+                if (first == null || first.health <= 0f) continue;
+                for (int j = i + 1; j < humans.Count; j++)
+                {
+                    HumanAgent second = humans[j];
+                    if (second == null || second.health <= 0f) continue;
+                    if ((first.worldPosition - second.worldPosition).sqrMagnitude <= knowledgeExchangeRadius * knowledgeExchangeRadius)
+                        ExchangeKnowledge(first, second);
+                }
+            }
         }
 
         public bool InteractWithNearest()
