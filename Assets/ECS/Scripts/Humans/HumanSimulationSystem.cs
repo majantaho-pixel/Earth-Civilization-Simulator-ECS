@@ -116,7 +116,18 @@ namespace ECS.Humans
                 human.needs.hunger = Mathf.Clamp(human.needs.hunger + hungerPerGameHour * gameHours, 0f, 100f);
                 human.needs.thirst = Mathf.Clamp(human.needs.thirst + thirstPerGameHour * gameHours, 0f, 100f);
                 human.needs.fatigue = Mathf.Clamp(human.needs.fatigue + fatiguePerGameHour * gameHours, 0f, 100f);
-                human.currentActivity = (needsSettlementWood || needsResearchWood) ? HumanActivity.Gather : planner.ChooseActivity(human);
+                if (human.hasManualDestination && human.needs.hunger < 85f && human.needs.thirst < 85f)
+                {
+                    human.worldPosition = Vector3.MoveTowards(human.worldPosition, human.manualDestination, 5f * gameHours);
+                    human.currentActivity = HumanActivity.Explore;
+                    if (Vector3.Distance(human.worldPosition, human.manualDestination) <= 0.5f)
+                        human.hasManualDestination = false;
+                }
+                else
+                {
+                    human.hasManualDestination = false;
+                    human.currentActivity = (needsSettlementWood || needsResearchWood) ? HumanActivity.Gather : planner.ChooseActivity(human);
+                }
                 if (!researchAssigned && !string.IsNullOrEmpty(technology.ActiveResearchId) &&
                     human.needs.hunger < 65f && human.needs.thirst < 65f &&
                     human.needs.fatigue < 70f && human.health > 50f)
