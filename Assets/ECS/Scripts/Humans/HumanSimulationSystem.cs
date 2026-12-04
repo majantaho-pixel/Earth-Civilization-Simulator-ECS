@@ -224,8 +224,17 @@ namespace ECS.Humans
         private Vector3 GetSurfaceOrigin()
         {
             if (planetGenerator == null) planetGenerator = FindFirstObjectByType<PlanetMeshGenerator>();
-            if (planetGenerator != null) return planetGenerator.GetSurfacePoint(Vector3.up, 0.5f);
-            return new Vector3(0f, 1000.5f, 0f);
+            // Start the first settlement on the approximate North American land mask,
+            // rather than at the north pole where the current geographic dataset is ocean.
+            float latitude = 40f * Mathf.Deg2Rad;
+            float longitude = -100f * Mathf.Deg2Rad;
+            Vector3 startingDirection = new Vector3(
+                Mathf.Cos(latitude) * Mathf.Cos(longitude),
+                Mathf.Sin(latitude),
+                Mathf.Cos(latitude) * Mathf.Sin(longitude)).normalized;
+            if (planetGenerator != null)
+                return planetGenerator.GetSurfacePoint(startingDirection, 0.5f);
+            return startingDirection * 1000.5f;
         }
 
         private void MoveHumanAlongSurface(HumanAgent human, float distance)
