@@ -26,7 +26,16 @@ namespace ECS.Humans
         private double previousTickGameSeconds;
 
         public IReadOnlyList<HumanAgent> Humans => humans;
+        public IList<HumanAgent> MutableHumans => humans;
         public HumanResourcePool Resources => resources;
+
+        public void AddHuman(HumanAgent human)
+        {
+            if (human == null) throw new System.ArgumentNullException(nameof(human));
+            if (humans.Exists(existing => existing.id == human.id))
+                throw new System.InvalidOperationException("A human with this ID is already registered.");
+            humans.Add(human);
+        }
 
         private void Start()
         {
