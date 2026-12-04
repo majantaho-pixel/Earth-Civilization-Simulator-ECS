@@ -10,6 +10,7 @@ Source implementation added and integrated into the generated Unity demo scene. 
 - Initial social goals: learn useful knowledge, build trusting relationships and cooperate with the community.
 - Deterministic dialogue selection grounded in the listener's known facts, current activity, needs and relationship state.
 - Direct conversations, knowledge exchange and player work participation update social records and goal progress.
+- When a research discovery completes, participating researchers record a shared collaboration memory and advance their collaborative-research goal.
 - Nearby NPCs periodically form weak social familiarity when both are alive and sufficiently sociable.
 - Social state is stored directly on HumanAgent and therefore participates in the existing JSON save/load flow without a save-format bump.
 - Older saves are initialized safely when missing the new social collections.
