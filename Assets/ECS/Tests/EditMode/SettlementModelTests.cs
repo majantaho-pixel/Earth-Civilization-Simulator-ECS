@@ -32,6 +32,24 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void CompletedBuildingsUseValidatedSpacedSurfacePositions()
+        {
+            var settlement = new SettlementModel { center = UnityEngine.Vector3.up * 1000f };
+            var stock = new HumanResourcePool { wood = 100f };
+            string reason;
+
+            Assert.IsTrue(settlement.QueueConstruction(SettlementBuildingKind.Shelter, 2, stock, out reason));
+            Assert.IsTrue(settlement.AdvanceConstruction(8f, 1));
+            Assert.IsTrue(settlement.QueueConstruction(SettlementBuildingKind.Farm, 4, stock, out reason));
+            Assert.IsTrue(settlement.AdvanceConstruction(16f, 1));
+
+            Assert.AreEqual(1000f, settlement.buildings[0].position.magnitude, 0.01f);
+            Assert.AreEqual(1000f, settlement.buildings[1].position.magnitude, 0.01f);
+            Assert.GreaterOrEqual(UnityEngine.Vector3.Distance(
+                settlement.buildings[0].position, settlement.buildings[1].position), 8f);
+        }
+
+        [Test]
         public void OnlyOneProjectCanBeActive()
         {
             var settlement = new SettlementModel();
