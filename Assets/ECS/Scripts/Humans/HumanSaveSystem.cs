@@ -34,6 +34,7 @@ namespace ECS.Humans
         private bool initialized;
 
         public string SavePath => Path.Combine(Application.persistentDataPath, "earth_civilization_save.json");
+        public string BackupPath => SavePath + ".bak";
 
         private void Start()
         {
@@ -85,9 +86,22 @@ namespace ECS.Humans
                 Directory.CreateDirectory(Application.persistentDataPath);
                 File.WriteAllText(temporaryPath, json);
 
-                if (File.Exists(SavePath))
-                    File.Delete(SavePath);
-                File.Move(temporaryPath, SavePath);
+                bool hadPreviousSave = File.Exists(SavePath);
+                if (hadPreviousSave) File.Copy(SavePath, BackupPath, true);
+                try
+                {
+                    if (hadPreviousSave) File.Delete(SavePath);
+                    File.Move(temporaryPath, SavePath);
+                }
+                catch
+                {
+                    if (hadPreviousSave && File.Exists(BackupPath))
+                    {
+                        if (File.Exists(SavePath)) File.Delete(SavePath);
+                        File.Copy(BackupPath, SavePath, true);
+                    }
+                    throw;
+                }
 
                 autoSaveElapsed = 0f;
                 Debug.Log("[ECS] Local world save completed: " + SavePath, this);
@@ -102,15 +116,26 @@ namespace ECS.Humans
 
         public bool LoadNow()
         {
-            if (simulation == null || simulation.Clock == null || population == null || !File.Exists(SavePath))
+            if (simulation == null || simulation.Clock == null || population == null ||
+                (!File.Exists(SavePath) && !File.Exists(BackupPath)))
                 return false;
 
             try
             {
-                string json = File.ReadAllText(SavePath);
-                HumanWorldSaveData data = JsonUtility.FromJson<HumanWorldSaveData>(json);
-                if (data == null || (data.formatVersion != 1 && data.formatVersion != 2 && data.formatVersion != 3 && data.formatVersion != 4))
-                    throw new InvalidDataException("Unsupported or empty save format.");
+                HumanWorldSaveData data = null;
+                Exception primaryLoadError = null;
+                if (File.Exists(SavePath))
+                {
+                    try { data = ReadAndValidateSave(SavePath); }
+                    catch (Exception exception) { primaryLoadError = exception; }
+                }
+                if (data == null && File.Exists(BackupPath))
+                {
+                    data = ReadAndValidateSave(BackupPath);
+                    Debug.LogWarning("[ECS] Primary save was invalid; recovered from backup.", this);
+                }
+                if (data == null)
+                    throw new InvalidDataException("No valid save file was found.", primaryLoadError);
 
                 simulation.Clock.RestoreState(data.elapsedGameSeconds, data.speedMultiplier);
                 population.RestorePopulation(data.humans, data.resources, data.worldResources, data.settlement, data.technology);
@@ -126,6 +151,16 @@ namespace ECS.Humans
                 Debug.LogError("[ECS] Local load failed; the current session was kept. " + exception.Message, this);
                 return false;
             }
+        }
+
+        private static HumanWorldSaveData ReadAndValidateSave(string path)
+        {
+            string json = File.ReadAllText(path);
+            HumanWorldSaveData data = JsonUtility.FromJson<HumanWorldSaveData>(json);
+            if (data == null || (data.formatVersion != 1 && data.formatVersion != 2 &&
+                data.formatVersion != 3 && data.formatVersion != 4))
+                throw new InvalidDataException("Unsupported or empty save format.");
+            return data;
         }
 
         private void OnApplicationPause(bool paused)
