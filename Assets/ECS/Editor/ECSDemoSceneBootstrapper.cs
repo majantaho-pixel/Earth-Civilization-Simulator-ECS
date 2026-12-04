@@ -119,7 +119,8 @@ namespace ECS.EditorTools
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material != null) return material;
 
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            Shader shader = Shader.Find("ECS/PlanetVertexColor");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
             material = new Material(shader);
             material.name = "ECS Planet Surface";
