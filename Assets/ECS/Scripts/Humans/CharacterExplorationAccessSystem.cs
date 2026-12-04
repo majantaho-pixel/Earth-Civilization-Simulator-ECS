@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using ECS.Core;
 
 namespace ECS.Humans
 {
@@ -17,6 +18,7 @@ namespace ECS.Humans
         private const double MinimumResetIntervalSeconds = 24d * 60d * 60d;
 
         [SerializeField] private FirstPersonPlayerController player;
+        [SerializeField] private SimulationDriver simulation;
         [SerializeField] private bool gameplayPaused;
         [SerializeField] private bool loadingScreenActive;
 
@@ -42,6 +44,7 @@ namespace ECS.Humans
         private void Awake()
         {
             if (player == null) player = FindFirstObjectByType<FirstPersonPlayerController>();
+            if (simulation == null) simulation = FindFirstObjectByType<SimulationDriver>();
             LoadLedger();
             RefreshDailyAllowance();
         }
@@ -50,7 +53,7 @@ namespace ECS.Humans
         {
             RefreshDailyAllowance();
             if (!explorationActive || applicationPaused || gameplayPaused || loadingScreenActive ||
-                Time.timeScale <= 0f || !Application.isFocused ||
+                Time.timeScale <= 0f || (simulation != null && simulation.Clock != null && simulation.Clock.SpeedMultiplier <= 0f) || !Application.isFocused ||
                 player == null || !player.IsFirstPerson)
                 return;
 
