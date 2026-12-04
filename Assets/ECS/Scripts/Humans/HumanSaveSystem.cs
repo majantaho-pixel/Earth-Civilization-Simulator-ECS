@@ -50,7 +50,7 @@ namespace ECS.Humans
                 if (simulation == null || simulation.Clock == null || population == null)
                     return;
 
-                if (File.Exists(SavePath))
+                if (File.Exists(SavePath) || File.Exists(BackupPath))
                     LoadNow();
 
                 initialized = true;
