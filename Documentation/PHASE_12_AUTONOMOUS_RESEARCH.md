@@ -7,7 +7,7 @@
 - One healthy, adequately rested settler is assigned to research while a technology is active.
 - Research points are accumulated from the assigned settler's simulation work-hours and unlock the technology at its defined threshold.
 - Settlers are directed to gather wood when the next eligible technology requires materials that are not currently stored.
-- Save format advanced to version 4; versions 1, 2 and 3 remain accepted by the loader.
+- Save format advanced to version 5; versions 1 through 4 remain accepted by the loader. A migration shifts legacy local coordinates onto the generated planet surface.
 - Added EditMode coverage for automatic technology selection and material gates.
 
 ## Scope and limitations
