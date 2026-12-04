@@ -108,7 +108,7 @@ namespace ECS.Humans
 
         private void SyncBuildings()
         {
-            IReadOnlyList<SettlementBuilding> buildings = population.Settlement.buildings;
+            IReadOnlyList<SettlementBuilding> buildings = population.Settlement.Buildings;
             var activeIds = new HashSet<string>();
             for (int i = 0; i < buildings.Count; i++)
             {
