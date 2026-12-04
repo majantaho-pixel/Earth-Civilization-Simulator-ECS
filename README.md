@@ -45,7 +45,7 @@ A checked item above means source files have been added, not that a Unity build 
 
 The latest increment adds approximate offline continent/river reference data, caller-driven spherical A* pathfinding, building placement validation, recipe-based production with basic wages/tax accounting, nation/diplomacy data models, a bounded wildlife population model, proximity knowledge diffusion, God Mode world-edit parameters, and a separate versioned extended-world JSON model. EditMode tests have been authored for these additions.
 
-These are foundations, not finished production systems. In particular, the geographic outlines are coarse approximations; pathfinding is not yet wired into NPC movement; the new systems are not yet scheduled by the main simulation driver; and extended-world JSON is not yet integrated into the primary save/migration pipeline. The corresponding unchecked delivery items below therefore remain unchecked. See [pending-stage foundations and acceptance gates](Documentation/PENDING_STAGE_FOUNDATIONS.md).
+These are foundations, not finished production systems. In particular, the geographic outlines are coarse approximations; pathfinding is not yet wired into NPC movement; the new systems are not yet scheduled by the main simulation driver; and the extended-world state is now included in save format 7, but the full environment and all future simulation subsystems are not yet persisted. The corresponding unchecked delivery items below therefore remain unchecked. See [pending-stage foundations and acceptance gates](Documentation/PENDING_STAGE_FOUNDATIONS.md).
 
 ## Repository layout
 
