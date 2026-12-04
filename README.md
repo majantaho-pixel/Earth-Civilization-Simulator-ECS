@@ -65,8 +65,10 @@ A checked item above means source files have been added, not that a Unity build 
 
 - Every push and pull request runs the editor-independent project validator: [Project validation workflow](.github/workflows/project-validation.yml).
 - The Unity EditMode workflow is configured for Unity 6.0.23f1: [Unity EditMode workflow](.github/workflows/unity-editmode-tests.yml).
-- To enable licensed Unity CI, add repository Actions secrets named `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` (a valid Unity Personal/Pro license activation is required), then run **Actions → Unity EditMode tests → Run workflow**. Never commit license data or credentials.
-- The CI workflow can compile the assemblies and execute EditMode tests only after valid Unity licensing is configured. Android APK/AAB builds and device profiling remain separate release gates.
+- A manual ARM64 APK pipeline is provided: [Android APK workflow](.github/workflows/android-apk.yml). It generates the demo scene, configures Android player settings and builds `Builds/EarthCivilizationSimulator.apk`.
+- To enable licensed Unity CI, add repository Actions secrets named `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` (valid Unity license activation is required). Never commit license data or credentials.
+- After adding secrets, run **Actions → Unity EditMode tests → Run workflow** to compile and execute EditMode tests, or **Actions → Android APK build → Run workflow** to build the APK. Download the generated APK from the workflow's Artifacts section.
+- Android build success still does not replace physical-device testing, thermal/battery profiling, graphics-performance validation or release signing with your own secure keystore.
 
 Exact Unity editor patch and package versions must be recorded from the installed editor rather than guessed.
 
