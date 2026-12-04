@@ -12,7 +12,7 @@ This increment adds reusable source foundations for several previously unchecked
 - `EcosystemState` and `WildlifeSpecies`: bounded population growth using carrying capacity, habitat, food, pollution and harvest pressure. Food webs, migration, disease, climate simulation and actual wildlife agents remain outstanding.
 - `KnowledgeDiffusion`: proximity-based transfer of explicit known facts. This is not a semantic knowledge graph and does not establish truth or provenance.
 - `GodModeWorldEdits`: bounded parameters for sea level, climate, vegetation and resource multipliers. A production editor UI and terrain remeshing integration remain outstanding.
-- `ExtendedWorldState`: versioned JSON model for nations, diplomacy, wildlife and world-edit parameters. It is not yet wired into `HumanSaveSystem`; complete-world persistence remains pending.
+- `ExtendedWorldState`: versioned JSON model for nations, diplomacy, wildlife and world-edit parameters. It is now persisted by `HumanSaveSystem` in save format 7; complete-world persistence remains pending because environment, detailed terrain, weather, transport, military units and other world systems are not yet represented.
 - EditMode test source for the new foundations.
 
 ## Important limitations
