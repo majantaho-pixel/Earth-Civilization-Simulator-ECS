@@ -96,6 +96,13 @@ namespace ECS.EditorTools
             saveObject.FindProperty("familySystem").objectReferenceValue = family;
             saveObject.ApplyModifiedPropertiesWithoutUndo();
 
+            AdvancedWorldSimulationSystem advancedWorld = simulationRoot.AddComponent<AdvancedWorldSimulationSystem>();
+            var advancedWorldObject = new SerializedObject(advancedWorld);
+            advancedWorldObject.FindProperty("simulation").objectReferenceValue = driver;
+            advancedWorldObject.FindProperty("population").objectReferenceValue = humans;
+            advancedWorldObject.FindProperty("saveSystem").objectReferenceValue = saves;
+            advancedWorldObject.ApplyModifiedPropertiesWithoutUndo();
+
             HumanVisualSystem visuals = simulationRoot.AddComponent<HumanVisualSystem>();
             var visualObject = new SerializedObject(visuals);
             visualObject.FindProperty("population").objectReferenceValue = humans;
