@@ -9,13 +9,14 @@ namespace ECS.Humans
     [Serializable]
     public sealed class HumanWorldSaveData
     {
-        public int formatVersion = 3;
+        public int formatVersion = 4;
         public double elapsedGameSeconds;
         public float speedMultiplier = 1f;
         public List<HumanAgent> humans = new List<HumanAgent>();
         public HumanResourcePool resources = new HumanResourcePool();
         public WorldResourceField worldResources;
         public SettlementModel settlement;
+        public TechnologyProgression technology;
     }
 
     /// <summary>
@@ -71,11 +72,12 @@ namespace ECS.Humans
                 {
                     elapsedGameSeconds = simulation.Clock.ElapsedGameSeconds,
                     speedMultiplier = simulation.Clock.SpeedMultiplier,
-                    formatVersion = 3,
+                    formatVersion = 4,
                     humans = new List<HumanAgent>(population.Humans),
                     resources = population.Resources,
                     worldResources = population.WorldResources,
-                    settlement = population.Settlement
+                    settlement = population.Settlement,
+                    technology = population.Technology
                 };
 
                 string json = JsonUtility.ToJson(data, true);
@@ -107,11 +109,11 @@ namespace ECS.Humans
             {
                 string json = File.ReadAllText(SavePath);
                 HumanWorldSaveData data = JsonUtility.FromJson<HumanWorldSaveData>(json);
-                if (data == null || (data.formatVersion != 1 && data.formatVersion != 2 && data.formatVersion != 3))
+                if (data == null || (data.formatVersion != 1 && data.formatVersion != 2 && data.formatVersion != 3 && data.formatVersion != 4))
                     throw new InvalidDataException("Unsupported or empty save format.");
 
                 simulation.Clock.RestoreState(data.elapsedGameSeconds, data.speedMultiplier);
-                population.RestorePopulation(data.humans, data.resources, data.worldResources, data.settlement);
+                population.RestorePopulation(data.humans, data.resources, data.worldResources, data.settlement, data.technology);
                 if (familySystem != null)
                     familySystem.ResetTimeBaseline(simulation.Clock.ElapsedGameSeconds);
 
