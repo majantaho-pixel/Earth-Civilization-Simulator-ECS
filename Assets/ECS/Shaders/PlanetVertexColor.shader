@@ -39,4 +39,50 @@ Shader "ECS/PlanetVertexColor"
             ENDHLSL
         }
     }
+    // Built-in render-pipeline fallback. The project includes URP, but this keeps
+    // the generated demo visible even before a URP Pipeline Asset is configured.
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" "Queue"="Geometry" }
+        Pass
+        {
+            Tags { "LightMode"="ForwardBase" }
+            Cull Back
+            ZWrite On
+            CGPROGRAM
+            #pragma vertex VertBuiltIn
+            #pragma fragment FragBuiltIn
+            #include "UnityCG.cginc"
+            #include "Lighting.cginc"
+            float _SurfaceBrightness;
+            struct AppDataBuiltIn
+            {
+                float4 vertex : POSITION;
+                float3 normal : NORMAL;
+                fixed4 color : COLOR;
+            };
+            struct VaryingsBuiltIn
+            {
+                float4 position : SV_POSITION;
+                fixed4 color : COLOR;
+            };
+            VaryingsBuiltIn VertBuiltIn(AppDataBuiltIn input)
+            {
+                VaryingsBuiltIn output;
+                output.position = UnityObjectToClipPos(input.vertex);
+                float3 normalWS = UnityObjectToWorldNormal(input.normal);
+                float diffuse = saturate(dot(normalWS, normalize(_WorldSpaceLightPos0.xyz)));
+                float3 lighting = UNITY_LIGHTMODEL_AMBIENT.rgb +
+                    _LightColor0.rgb * (0.22 + diffuse * 0.78);
+                output.color = input.color * fixed4(lighting * _SurfaceBrightness, 1);
+                return output;
+            }
+            fixed4 FragBuiltIn(VaryingsBuiltIn input) : SV_Target
+            {
+                return input.color;
+            }
+            ENDCG
+        }
+    }
+
 }
