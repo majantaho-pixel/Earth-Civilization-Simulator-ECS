@@ -2,12 +2,14 @@
 
 ## Delivered in source
 
-- Added versioned JSON save data for simulation time, speed, human records, family links and shared camp resources.
+- Added versioned JSON save data for simulation time, speed, human records, family links, shared camp resources, spatial resource nodes, settlement/buildings, technology, market transactions and the current extended-world slice (nations, diplomacy, wildlife and God Mode parameters).
 - Added restore support to the simulation clock, including its tick accumulator and tick count.
 - Added population restoration and time-baseline reset so the first post-load tick does not age humans by the entire saved session.
 - Added a local save system using Unity's persistent data directory.
 - The save system loads an existing save on startup, auto-saves at a configurable real-time interval (default 120 seconds), and saves when the application pauses or quits.
-- Manual SaveNow and LoadNow methods are exposed for later UI integration.
+- Save format 7 accepts versions 1–7, preserves a previous save as `.bak`, recovers from a damaged primary save, and normalizes missing extended-world lists and invalid environment values.
+- The demo HUD exposes manual SAVE WORLD and LOAD WORLD actions; after restoring population data, the first-person controller rebinds to the restored player record.
+- Manual SaveNow and LoadNow methods are exposed to the in-game HUD.
 
 ## File location
 
@@ -19,7 +21,7 @@ inside Application.persistentDataPath. On Android this is the app's private pers
 
 ## Deliberate limits
 
-This milestone persists only the systems currently implemented: clock, human records, partner/parent/pregnancy state, and the starter resource pool. It does not yet save planet generation settings, camera state, terrain edits, settlements, buildings, technology, diplomacy, military, wildlife, or player settings. There is no multi-slot manager, cloud backup, encryption, migration beyond version rejection, or in-game save UI. A malformed/unsupported save is reported and the running session is retained.
+This milestone persists the implemented simulation slice, not the entire future game. Planet/camera presentation state, detailed terrain tiles, weather, transport, military units, complete production chains and all future world systems are not yet represented. There is no multi-slot manager, cloud backup or encryption. A malformed/unsupported save is reported and the running session is retained; a previous valid save is used when available.
 
 ## Scene integration
 
