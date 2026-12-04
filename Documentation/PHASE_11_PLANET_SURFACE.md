@@ -7,7 +7,8 @@
 - Classified surface vertices into the existing biome palette and wrote those colours into the mesh.
 - Added an opaque URP forward shader that consumes mesh vertex colours and applies ambient spherical-harmonic lighting plus the main directional light.
 - Updated the Editor demo-scene bootstrapper to prefer the new planet shader when creating its surface material.
-- Added EditMode tests for biome palette validity and representative classification cases.
+- Added EditMode tests for biome palette validity, representative classification cases and generated mesh colour diversity.
+- Tuned procedural noise frequencies so the spherical sampling produces spatially varying continental masses rather than near-constant noise values.
 
 ## Known limitations
 
