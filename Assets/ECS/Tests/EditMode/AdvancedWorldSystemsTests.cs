@@ -9,6 +9,40 @@ namespace ECS.Tests
     public sealed class AdvancedWorldSystemsTests
     {
         [Test]
+        public void RewardedExplorationTimeUsesFinalizedThreeAdSchedule()
+        {
+            Assert.AreEqual(180d, CharacterExplorationAccessSystem.GetRewardSecondsForAdCount(1));
+            Assert.AreEqual(180d, CharacterExplorationAccessSystem.GetRewardSecondsForAdCount(2));
+            Assert.AreEqual(240d, CharacterExplorationAccessSystem.GetRewardSecondsForAdCount(3));
+            Assert.AreEqual(0d, CharacterExplorationAccessSystem.GetRewardSecondsForAdCount(0));
+            Assert.AreEqual(0d, CharacterExplorationAccessSystem.GetRewardSecondsForAdCount(4));
+        }
+
+        [Test]
+        public void ExplorationTimerConsumesDailyFreeAllowanceBeforeRewardedTime()
+        {
+            double free = 120d;
+            double rewarded = 300d;
+            CharacterExplorationAccessSystem.ConsumeTime(ref free, ref rewarded, 180d);
+            Assert.AreEqual(0d, free, 0.001d);
+            Assert.AreEqual(240d, rewarded, 0.001d);
+            CharacterExplorationAccessSystem.ConsumeTime(ref free, ref rewarded, 600d);
+            Assert.AreEqual(0d, free, 0.001d);
+            Assert.AreEqual(0d, rewarded, 0.001d);
+        }
+
+        [Test]
+        public void ExplorationTimerIgnoresInvalidOrNegativeElapsedTime()
+        {
+            double free = 300d;
+            double rewarded = 180d;
+            CharacterExplorationAccessSystem.ConsumeTime(ref free, ref rewarded, double.NaN);
+            CharacterExplorationAccessSystem.ConsumeTime(ref free, ref rewarded, -10d);
+            Assert.AreEqual(300d, free, 0.001d);
+            Assert.AreEqual(180d, rewarded, 0.001d);
+        }
+
+        [Test]
         public void SphericalPathfinderFindsTraversableRoute()
         {
             var nodes = new List<WorldWaypoint>
