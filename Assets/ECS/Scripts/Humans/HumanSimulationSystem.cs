@@ -12,6 +12,7 @@ namespace ECS.Humans
     {
         [SerializeField] private SimulationDriver simulation;
         [SerializeField] private SocialCognitionSystem socialCognition;
+        [SerializeField] private AdvancedWorldSimulationSystem advancedWorld;
         [SerializeField] private bool createTwoFounders = true;
         [SerializeField] private string maleFounderName = "Manu";
         [SerializeField] private string femaleFounderName = "Ira";
@@ -105,6 +106,7 @@ namespace ECS.Humans
             }
 
             planetGenerator = FindFirstObjectByType<PlanetMeshGenerator>();
+            if (advancedWorld == null) advancedWorld = FindFirstObjectByType<AdvancedWorldSimulationSystem>();
             Vector3 surfaceOrigin = GetSurfaceOrigin();
             if (createTwoFounders && humans.Count == 0)
             {
@@ -129,8 +131,10 @@ namespace ECS.Humans
             previousTickGameSeconds = elapsedGameSeconds;
             float gameHours = (float)(elapsedDelta / 3600d);
             float gameYears = gameHours / (24f * 365f);
-            actionExecutor.RegenerateResources(resources, gameHours);
-            worldResources.Regenerate(gameHours);
+            float resourceMultiplier = advancedWorld != null ? advancedWorld.ResourceMultiplier : 1f;
+            float resourceHours = gameHours * Mathf.Clamp(resourceMultiplier, 0f, 10f);
+            actionExecutor.RegenerateResources(resources, resourceHours);
+            worldResources.Regenerate(resourceHours);
 
             if (settlement.activeProject == null && humans.Count >= 2)
                 settlement.TryStartRecommendedProject(humans.Count, resources, out _);
