@@ -143,8 +143,12 @@ namespace ECS.Humans
         {
             if (!firstPerson) return;
             GUI.Label(new Rect(18, Screen.height - 58, 230, 32), "Left: Move   Right: Look");
-            if (GUI.Button(new Rect(Screen.width - 112, Screen.height - 150, 94, 42), "JUMP")) jumpRequested = true;
-            if (GUI.Button(new Rect(Screen.width - 112, Screen.height - 100, 94, 42), "TELEPORT")) TeleportToPointer();
+            if (GUI.Button(new Rect(Screen.width - 112, Screen.height - 202, 94, 42), "TALK") && conversations != null)
+                conversations.InteractWithNearest();
+            if (GUI.Button(new Rect(Screen.width - 112, Screen.height - 152, 94, 42), "WORK") && conversations != null)
+                conversations.JoinNearbyWork();
+            if (GUI.Button(new Rect(Screen.width - 112, Screen.height - 102, 94, 42), "JUMP")) jumpRequested = true;
+            if (GUI.Button(new Rect(Screen.width - 112, Screen.height - 52, 94, 42), "TELEPORT")) TeleportToPointer();
         }
 
         private void Look()
