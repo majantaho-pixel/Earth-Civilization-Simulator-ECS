@@ -9,6 +9,7 @@ namespace ECS.Humans
         [SerializeField] private HumanSimulationSystem population;
         [SerializeField] private FirstPersonPlayerController player;
         [SerializeField] private AdvancedWorldSimulationSystem advancedWorld;
+        [SerializeField] private HumanSaveSystem saveSystem;
         private string renameInput = string.Empty;
         private Vector2 scrollPosition;
 
@@ -18,6 +19,7 @@ namespace ECS.Humans
             if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
             if (player == null) player = FindFirstObjectByType<FirstPersonPlayerController>();
             if (advancedWorld == null) advancedWorld = FindFirstObjectByType<AdvancedWorldSimulationSystem>();
+            if (saveSystem == null) saveSystem = FindFirstObjectByType<HumanSaveSystem>();
         }
 
         private readonly Rect panelRect = new Rect(12f, 12f, 300f, 570f);
@@ -71,6 +73,11 @@ namespace ECS.Humans
             if (GUILayout.Button("1×")) controls.SetSpeed(1f);
             if (GUILayout.Button("10×")) controls.SetSpeed(10f);
             if (GUILayout.Button("100×")) controls.SetSpeed(100f);
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (saveSystem != null && GUILayout.Button("SAVE WORLD")) saveSystem.SaveNow();
+            if (saveSystem != null && GUILayout.Button("LOAD WORLD")) saveSystem.LoadNow();
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
