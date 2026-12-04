@@ -405,6 +405,7 @@ namespace ECS.Humans
         [SerializeField] private ECS.Core.SimulationDriver simulation;
         [SerializeField] private HumanSimulationSystem population;
         [SerializeField] private HumanSaveSystem saveSystem;
+        [SerializeField] private ECS.Planet.PlanetMeshGenerator planet;
         [SerializeField, Min(0.1f)] private float knowledgeExchangeIntervalGameDays = 1f;
         [SerializeField, Min(0f)] private float knowledgeExchangeRadius = 25f;
         [SerializeField, Min(0)] private int maximumFactsPerPair = 2;
@@ -420,6 +421,7 @@ namespace ECS.Humans
             if (simulation == null) simulation = FindFirstObjectByType<ECS.Core.SimulationDriver>();
             if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
             if (saveSystem == null) saveSystem = FindFirstObjectByType<HumanSaveSystem>();
+            if (planet == null) planet = FindFirstObjectByType<ECS.Planet.PlanetMeshGenerator>();
             if (simulation == null || simulation.Clock == null || population == null || saveSystem == null)
             {
                 Debug.LogError("AdvancedWorldSimulationSystem requires SimulationDriver, HumanSimulationSystem and HumanSaveSystem.", this);
@@ -429,6 +431,7 @@ namespace ECS.Humans
 
             state = saveSystem.ExtendedState ?? new ExtendedWorldState();
             NormalizeState();
+            ApplyPlanetParameters();
             previousGameSeconds = simulation.Clock.ElapsedGameSeconds;
             simulation.Clock.Tick += OnSimulationTick;
         }
@@ -476,6 +479,52 @@ namespace ECS.Humans
         private void OnSimulationTick(long tick, double elapsedGameSeconds)
         {
             Advance(elapsedGameSeconds);
+        }
+
+        public void AdjustSeaLevel(float delta)
+        {
+            if (state == null || !IsFinite(delta)) return;
+            state.worldEdits.AdjustSeaLevel(delta);
+            ApplyPlanetParameters();
+        }
+
+        public void AdjustClimate(float delta)
+        {
+            if (state == null || !IsFinite(delta)) return;
+            state.worldEdits.AdjustClimate(delta);
+            ApplyPlanetParameters();
+        }
+
+        public void SetVegetation(float value)
+        {
+            if (state == null || !IsFinite(value)) return;
+            state.worldEdits.SetVegetation(value);
+            ApplyPlanetParameters();
+        }
+
+        public void SetResourceMultiplier(float value)
+        {
+            if (state == null || !IsFinite(value)) return;
+            state.worldEdits.SetResourceMultiplier(value);
+        }
+
+        public void ToggleAdvancedPause()
+        {
+            if (state == null) return;
+            state.worldEdits.pausedByPlayer = !state.worldEdits.pausedByPlayer;
+        }
+
+        private void ApplyPlanetParameters()
+        {
+            if (planet == null) planet = FindFirstObjectByType<ECS.Planet.PlanetMeshGenerator>();
+            if (planet != null && state != null && state.worldEdits != null)
+                planet.ApplyWorldParameters(state.worldEdits.seaLevelOffset,
+                    state.worldEdits.globalTemperatureOffset, state.worldEdits.vegetationBoost);
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
         private void NormalizeState()
