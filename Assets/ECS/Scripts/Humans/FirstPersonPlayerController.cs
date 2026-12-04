@@ -27,7 +27,7 @@ namespace ECS.Humans
         [SerializeField, Min(0.01f)] private float mouseSensitivity = 2f;
         [SerializeField, Min(0.01f)] private float touchLookSensitivity = 0.12f;
         [SerializeField] private bool invertTouchY;
-        [SerializeField] private bool startInFirstPerson = true;
+        [SerializeField] private bool startInFirstPerson = false;
 
         [Header("Mobile controls")]
         [SerializeField, Range(50f, 180f)] private float joystickRadius = 112f;
