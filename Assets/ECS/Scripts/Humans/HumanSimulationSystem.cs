@@ -27,6 +27,7 @@ namespace ECS.Humans
         private readonly HumanActionExecutor actionExecutor = new HumanActionExecutor();
         private readonly HumanWorldActionExecutor worldActionExecutor = new HumanWorldActionExecutor();
         private double previousTickGameSeconds;
+        private PlanetMeshGenerator planetGenerator;
 
         public IReadOnlyList<HumanAgent> Humans => humans;
         public IList<HumanAgent> MutableHumans => humans;
@@ -72,6 +73,7 @@ namespace ECS.Humans
                 return;
             }
 
+            planetGenerator = FindFirstObjectByType<PlanetMeshGenerator>();
             Vector3 surfaceOrigin = GetSurfaceOrigin();
             if (createTwoFounders && humans.Count == 0)
             {
@@ -119,7 +121,7 @@ namespace ECS.Humans
                 human.needs.fatigue = Mathf.Clamp(human.needs.fatigue + fatiguePerGameHour * gameHours, 0f, 100f);
                 if (human.hasManualDestination && human.needs.hunger < 85f && human.needs.thirst < 85f)
                 {
-                    human.worldPosition = Vector3.MoveTowards(human.worldPosition, human.manualDestination, 5f * gameHours);
+                    MoveHumanAlongSurface(human, 5f * gameHours);
                     human.currentActivity = HumanActivity.Explore;
                     if (Vector3.Distance(human.worldPosition, human.manualDestination) <= 0.5f)
                         human.hasManualDestination = false;
@@ -154,9 +156,32 @@ namespace ECS.Humans
 
         private Vector3 GetSurfaceOrigin()
         {
-            PlanetMeshGenerator planet = FindFirstObjectByType<PlanetMeshGenerator>();
-            if (planet != null) return planet.GetSurfacePoint(Vector3.up, 0.5f);
+            if (planetGenerator == null) planetGenerator = FindFirstObjectByType<PlanetMeshGenerator>();
+            if (planetGenerator != null) return planetGenerator.GetSurfacePoint(Vector3.up, 0.5f);
             return new Vector3(0f, 1000.5f, 0f);
+        }
+
+        private void MoveHumanAlongSurface(HumanAgent human, float distance)
+        {
+            if (human == null || distance <= 0f) return;
+            Vector3 fromDirection = human.worldPosition.sqrMagnitude > 0.001f
+                ? human.worldPosition.normalized : Vector3.up;
+            Vector3 toDirection = human.manualDestination.sqrMagnitude > 0.001f
+                ? human.manualDestination.normalized : fromDirection;
+            float angleRadians = Vector3.Angle(fromDirection, toDirection) * Mathf.Deg2Rad;
+            float radius = planetGenerator != null ? planetGenerator.PlanetRadius : 1000f;
+            float angularStep = distance / Mathf.Max(1f, radius);
+            if (angleRadians <= angularStep)
+            {
+                human.worldPosition = human.manualDestination;
+                human.hasManualDestination = false;
+                return;
+            }
+            Vector3 direction = Vector3.Slerp(fromDirection, toDirection,
+                Mathf.Clamp01(angularStep / angleRadians)).normalized;
+            human.worldPosition = planetGenerator != null
+                ? planetGenerator.GetSurfacePoint(direction, 0.5f)
+                : direction * radius;
         }
 
         private void OnDestroy()
