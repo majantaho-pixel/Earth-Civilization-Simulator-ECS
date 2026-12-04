@@ -17,6 +17,7 @@ This is an abstract population-growth prototype, not a realistic reproductive bi
 
 1. Keep HumanSimulationSystem on the simulation root.
 2. Add HumanFamilySystem to the same root. It will find the active HumanSimulationSystem and SimulationDriver automatically; you may also assign them explicitly in the Inspector.
-3. Run in Play Mode and inspect the Humans collection at runtime.
+3. Add HumanSaveSystem to the same root if local persistence is required.
+4. Run in Play Mode and inspect the Humans collection at runtime.
 
 The system intentionally uses the same simulation clock as the human needs/action loop. Unity compilation and runtime tests remain required.
