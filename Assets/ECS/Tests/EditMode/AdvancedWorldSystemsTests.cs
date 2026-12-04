@@ -154,6 +154,38 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void SaveSystemNormalizesExtendedWorldStateBeforePersistence()
+        {
+            var root = new GameObject("Save normalization test");
+            try
+            {
+                var saves = root.AddComponent<HumanSaveSystem>();
+                var state = new ExtendedWorldState
+                {
+                    nations = null,
+                    diplomacy = null,
+                    wildlife = null,
+                    worldEdits = null,
+                    pollution = float.NaN,
+                    temperatureAnomaly = float.PositiveInfinity
+                };
+
+                saves.SetExtendedState(state);
+
+                Assert.NotNull(saves.ExtendedState.nations);
+                Assert.NotNull(saves.ExtendedState.diplomacy);
+                Assert.NotNull(saves.ExtendedState.wildlife);
+                Assert.NotNull(saves.ExtendedState.worldEdits);
+                Assert.AreEqual(0f, saves.ExtendedState.pollution);
+                Assert.AreEqual(0f, saves.ExtendedState.temperatureAnomaly);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void ExtendedWorldStateRoundTripsPersistentSystems()
         {
             var state = new ExtendedWorldState();
