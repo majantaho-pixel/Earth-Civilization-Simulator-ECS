@@ -60,6 +60,7 @@ namespace ECS.Planet
             var triangles = new int[lon * lat * 6];
             float seed = settings.Seed * 0.00137f;
             int v = 0;
+            float effectiveSeaLevel = Mathf.Clamp01(seaLevel + worldSeaLevelOffset * 0.08f);
 
             for (int y = 0; y <= lat; y++)
             {
@@ -76,7 +77,6 @@ namespace ECS.Planet
                     float continental = SampleNoise(direction, continentScale * settings.NoiseScale, seed);
                     float detail = SampleNoise(direction, detailScale * settings.NoiseScale, seed + 17.3f);
                     float mountain = SampleNoise(direction, detailScale * 2.8f * settings.NoiseScale, seed + 71.9f);
-                    float effectiveSeaLevel = Mathf.Clamp01(seaLevel + worldSeaLevelOffset * 0.08f);
                     float proceduralLand = Mathf.SmoothStep(0f, 1f,
                         Mathf.InverseLerp(effectiveSeaLevel - 0.045f, effectiveSeaLevel + 0.045f, continental));
                     float latitudeDegrees = vv * 180f - 90f;
