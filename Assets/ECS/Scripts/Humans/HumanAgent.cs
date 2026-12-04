@@ -8,7 +8,7 @@ namespace ECS.Humans
     public enum HumanActivity
     {
         Idle, SeekFood, SeekWater, Rest, Sleep, Explore, Gather, BuildShelter,
-        Socialize, Flee, CareForChild
+        Socialize, Flee, CareForChild, Research
     }
 
     [Serializable]
