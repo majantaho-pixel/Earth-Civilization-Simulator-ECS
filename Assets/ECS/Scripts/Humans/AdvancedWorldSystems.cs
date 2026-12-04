@@ -411,6 +411,8 @@ namespace ECS.Humans
 
         public void Advance(double elapsedGameSeconds)
         {
+            if (saveSystem != null && saveSystem.ExtendedState != null)
+                state = saveSystem.ExtendedState;
             if (state == null) state = new ExtendedWorldState();
             if (double.IsNaN(elapsedGameSeconds) || double.IsInfinity(elapsedGameSeconds) ||
                 elapsedGameSeconds < previousGameSeconds) return;
