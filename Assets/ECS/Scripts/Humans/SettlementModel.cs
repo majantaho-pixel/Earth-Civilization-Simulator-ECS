@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ECS.Humans
+{
+    public enum SettlementBuildingKind { Shelter, Storehouse, Farm, Workshop }
+
+    [Serializable]
+    public sealed class SettlementBuilding
+    {
+        public string id;
+        public SettlementBuildingKind kind;
+        public int level = 1;
+        public float durability = 100f;
+    }
+
+    [Serializable]
+    public sealed class SettlementConstructionProject
+    {
+        public SettlementBuildingKind kind;
+        public float workRemaining;
+        public float totalWork;
+    }
+
+    /// <summary>
+    /// Deterministic settlement construction and basic production model.
+    /// Material costs are paid when a project is commissioned; labour advances it over simulation time.
+    /// </summary>
+    [Serializable]
+    public sealed class SettlementModel
+    {
+        public string settlementId = Guid.NewGuid().ToString("N");
+        public string displayName = "First Settlement";
+        public Vector3 center;
+        public List<SettlementBuilding> buildings = new List<SettlementBuilding>();
+        public SettlementConstructionProject activeProject;
+
+        public int BuildingCount(SettlementBuildingKind kind)
+        {
+            int count = 0;
+            for (int i = 0; i < buildings.Count; i++)
+                if (buildings[i] != null && buildings[i].kind == kind) count++;
+            return count;
+        }
+
+        public int HousingCapacity => 2 + BuildingCount(SettlementBuildingKind.Shelter) * 4;
+        public float FoodProductionPerGameHour => BuildingCount(SettlementBuildingKind.Farm) * 0.35f;
+        public float StorageCapacityBonus => BuildingCount(SettlementBuildingKind.Storehouse) * 100f;
+
+        public bool QueueConstruction(SettlementBuildingKind kind, int population,
+            HumanResourcePool resources, out string reason)
+        {
+            reason = string.Empty;
+            if (resources == null)
+            {
+                reason = "Resource storage is unavailable.";
+                return false;
+            }
+            if (activeProject != null)
+            {
+                reason = "Another construction project is already active.";
+                return false;
+            }
+            if (population < 2)
+            {
+                reason = "At least two settlers are required.";
+                return false;
+            }
+
+            float woodCost;
+            float workRequired;
+            GetRecipe(kind, out woodCost, out workRequired);
+            if (resources.wood < woodCost)
+            {
+                reason = "Insufficient wood for this building.";
+                return false;
+            }
+
+            resources.wood -= woodCost;
+            activeProject = new SettlementConstructionProject
+            {
+                kind = kind,
+                totalWork = workRequired,
+                workRemaining = workRequired
+            };
+            return true;
+        }
+
+        public bool AdvanceConstruction(float gameHours, int workers)
+        {
+            if (float.IsNaN(gameHours) || float.IsInfinity(gameHours) || gameHours < 0f)
+                throw new ArgumentOutOfRangeException(nameof(gameHours));
+            if (workers < 0) throw new ArgumentOutOfRangeException(nameof(workers));
+            if (activeProject == null || workers == 0 || gameHours == 0f) return false;
+
+            activeProject.workRemaining = Mathf.Max(0f,
+                activeProject.workRemaining - workers * gameHours);
+            if (activeProject.workRemaining > 0f) return false;
+
+            buildings.Add(new SettlementBuilding
+            {
+                id = Guid.NewGuid().ToString("N"),
+                kind = activeProject.kind,
+                level = 1,
+                durability = 100f
+            });
+            activeProject = null;
+            return true;
+        }
+
+        public void Produce(float gameHours, HumanResourcePool resources)
+        {
+            if (float.IsNaN(gameHours) || float.IsInfinity(gameHours) || gameHours < 0f)
+                throw new ArgumentOutOfRangeException(nameof(gameHours));
+            if (resources == null) throw new ArgumentNullException(nameof(resources));
+
+            float capacity = resources.foodCapacity + StorageCapacityBonus;
+            resources.food = Mathf.Clamp(resources.food + FoodProductionPerGameHour * gameHours, 0f, capacity);
+        }
+
+        private static void GetRecipe(SettlementBuildingKind kind, out float wood, out float work)
+        {
+            switch (kind)
+            {
+                case SettlementBuildingKind.Shelter: wood = 12f; work = 8f; return;
+                case SettlementBuildingKind.Storehouse: wood = 20f; work = 14f; return;
+                case SettlementBuildingKind.Farm: wood = 15f; work = 16f; return;
+                case SettlementBuildingKind.Workshop: wood = 25f; work = 22f; return;
+                default: throw new ArgumentOutOfRangeException(nameof(kind));
+            }
+        }
+    }
+}
