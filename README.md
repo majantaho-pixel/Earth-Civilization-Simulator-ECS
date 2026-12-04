@@ -23,7 +23,7 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 13 surface-aligned founder/resource placement and primitive human/resource/building visual presenters
 - [x] Phase 14 Observer, God Mode and Human Mode command layer, selected-human focus, speed controls and prototype HUD
 - [x] Unity Editor demo-scene bootstrapper for the implemented systems
-- [ ] Unity editor compilation and test execution (including newly authored technology, settlement, biome and resource-origin tests)
+- [ ] Unity editor compilation and test execution (including newly authored technology, settlement, biome, resource-origin and control-mode tests)
 - [ ] Earth-authentic geographic data, recognizable continent outlines, rivers, terrain streaming and advanced materials
 - [ ] Spherical terrain-aware pathfinding, spatial perception, production character/vegetation/building assets and animations
 - [ ] Multi-generation family systems, genetics, learning, population aggregation and advanced civilization systems
@@ -41,7 +41,7 @@ A checked item above means source files have been added, not that a Unity build 
 - `Assets/ECS/Scripts/Planet` — planet mesh and biome foundation
 - `Assets/ECS/Scripts/Camera` — planetary navigation
 - `Assets/ECS/Scripts/Humans` — human AI/actions, family prototype, spatial gathering, settlement construction, autonomous research, visual presenters, control modes and local persistence
-- `Assets/ECS/Tests/EditMode` — clock unit tests
+- `Assets/ECS/Tests/EditMode` — clock, human action, family, technology, resource, settlement, biome and player-control tests
 - `Documentation` — requirements, phase setup and acceptance criteria
 
 ## Unity setup
