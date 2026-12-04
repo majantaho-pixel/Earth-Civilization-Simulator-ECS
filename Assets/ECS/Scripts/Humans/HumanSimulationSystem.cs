@@ -29,6 +29,15 @@ namespace ECS.Humans
         public IList<HumanAgent> MutableHumans => humans;
         public HumanResourcePool Resources => resources;
 
+        public void RestorePopulation(List<HumanAgent> restoredHumans, HumanResourcePool restoredResources)
+        {
+            humans.Clear();
+            if (restoredHumans != null) humans.AddRange(restoredHumans);
+            if (restoredResources != null) resources = restoredResources;
+            previousTickGameSeconds = simulation != null && simulation.Clock != null
+                ? simulation.Clock.ElapsedGameSeconds : 0d;
+        }
+
         public void AddHuman(HumanAgent human)
         {
             if (human == null) throw new System.ArgumentNullException(nameof(human));
