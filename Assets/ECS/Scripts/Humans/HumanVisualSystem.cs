@@ -25,8 +25,12 @@ namespace ECS.Humans
         {
             if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
             if (planet == null) planet = FindFirstObjectByType<PlanetMeshGenerator>();
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Standard");
+            bool usingScriptablePipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null;
+            Shader shader = usingScriptablePipeline
+                ? Shader.Find("Universal Render Pipeline/Lit")
+                : Shader.Find("Standard");
+            if (shader == null)
+                shader = usingScriptablePipeline ? Shader.Find("Standard") : Shader.Find("Universal Render Pipeline/Lit");
             if (shader != null) sharedMaterial = new Material(shader);
             propertyBlock = new MaterialPropertyBlock();
         }
