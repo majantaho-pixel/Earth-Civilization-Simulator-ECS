@@ -8,6 +8,7 @@ namespace ECS.Humans
     /// First-person spherical-world controller. V toggles first person, WASD moves,
     /// mouse looks, Space jumps, T teleports to the surface under the pointer.
     /// </summary>
+    [DefaultExecutionOrder(100)]
     public sealed class FirstPersonPlayerController : MonoBehaviour
     {
         [SerializeField] private Camera playerCamera;
