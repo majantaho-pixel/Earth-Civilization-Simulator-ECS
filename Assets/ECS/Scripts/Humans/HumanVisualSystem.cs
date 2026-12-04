@@ -93,7 +93,8 @@ namespace ECS.Humans
                     visual.GetComponent<MeshRenderer>().sharedMaterial = sharedMaterial;
                     resourceObjects.Add(node.id, visual);
                 }
-                visual.transform.position = node.position;
+                Vector3 surfaceNormal = node.position.sqrMagnitude > 0.001f ? node.position.normalized : Vector3.up;
+                visual.transform.position = node.position + surfaceNormal * (resourceMarkerScale * 0.5f);
                 visual.transform.localScale = Vector3.one * resourceMarkerScale;
                 Color color = node.kind == WorldResourceKind.Food ? new Color(0.25f, 0.72f, 0.28f) :
                     node.kind == WorldResourceKind.Water ? new Color(0.18f, 0.55f, 0.92f) :
