@@ -108,6 +108,19 @@ namespace ECS.Humans
             return false;
         }
 
+        public float GetNextResearchWoodRequirement(int population)
+        {
+            for (int i = 0; i < Catalog.Length; i++)
+            {
+                TechnologyDefinition definition = Catalog[i];
+                if (IsCompleted(definition.Id) || population < definition.MinimumPopulation) continue;
+                bool prerequisitesMet = true;
+                for (int p = 0; p < definition.Prerequisites.Length; p++)
+                    if (!IsCompleted(definition.Prerequisites[p])) { prerequisitesMet = false; break; }
+                if (prerequisitesMet) return definition.WoodCost;
+            }
+            return -1f;
+        }
         public bool AddResearchPoints(float points)
         {
             if (string.IsNullOrEmpty(activeResearchId) || float.IsNaN(points) ||
