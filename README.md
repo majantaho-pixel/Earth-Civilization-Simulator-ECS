@@ -15,6 +15,7 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 5 abstract survival action execution and finite starter resource pool
 - [x] Phase 6 basic pair formation, pregnancy timer and child registration prototype
 - [x] Phase 7 partial local JSON save/load for clock, population, family state and camp resources
+- [x] Unity Editor demo-scene bootstrapper for the implemented systems
 - [ ] Unity editor compilation and test execution
 - [ ] Earth-authentic land/ocean geography, rivers, terrain streaming and materials
 - [ ] Human movement, spatial perception, physical resource interaction and animations
@@ -37,16 +38,11 @@ A checked item above means source files have been added, not that a Unity build 
 
 1. Install a Unity 6 LTS editor through Unity Hub.
 2. Create a **3D (URP)** project named `EarthCivilizationSimulator`.
-3. Close Unity, then copy this repository's `Assets/ECS` folder into that project.
+3. Copy this repository's `Assets/ECS` folder into that project.
 4. Reopen Unity and allow package import and script compilation to finish.
-5. Create a Simulation Settings asset: **Create → ECS → Simulation Settings**.
-6. Create an empty GameObject named `ECS Simulation Root`, attach `SimulationDriver`, and assign the settings asset.
-7. Create a Planet Settings asset: **Create → ECS → Planet Settings**.
-8. Create a Planet GameObject with MeshFilter, MeshRenderer, MeshCollider and `PlanetMeshGenerator`; assign the settings asset and a URP-compatible material.
-9. Add `PlanetaryCameraController` to the scene camera.
-10. Add `HumanSimulationSystem` to the simulation root and assign the SimulationDriver.
-11. Add `HumanFamilySystem` and `HumanSaveSystem` to the same root; assign references if automatic discovery is not desired.
-12. Run the EditMode tests through **Window → General → Test Runner**.
+5. Run **Tools → ECS → Create Demo Scene** in the Unity Editor.
+6. Open `Assets/ECS/Scenes/ECS_Demo.unity` and press Play.
+7. Run the EditMode tests through **Window → General → Test Runner**.
 
 Exact Unity editor patch and package versions must be recorded from the installed editor rather than guessed.
 
@@ -74,3 +70,4 @@ At 1×, one real-world day advances exactly one in-game year of 365 days. The cl
 - [Phase 5 — Human action execution](Documentation/PHASE_5_HUMAN_ACTION_EXECUTION.md)
 - [Phase 6 — Family and births](Documentation/PHASE_6_FAMILY_AND_BIRTHS.md)
 - [Phase 7 — Local save/load](Documentation/PHASE_7_LOCAL_SAVE_LOAD.md)
+- [Editor demo-scene bootstrapper](Documentation/EDITOR_DEMO_SCENE.md)
