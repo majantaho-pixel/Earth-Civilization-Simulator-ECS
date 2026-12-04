@@ -38,6 +38,13 @@ namespace ECS.Tests
             var advancedSerialized = new SerializedObject(advancedWorld);
             Assert.AreSame(population, advancedSerialized.FindProperty("population").objectReferenceValue);
             Assert.AreSame(saves, advancedSerialized.FindProperty("saveSystem").objectReferenceValue);
+            Assert.IsNotNull(advancedSerialized.FindProperty("planet").objectReferenceValue);
+
+            var humanAdvancedSerialized = new SerializedObject(population);
+            Assert.AreSame(advancedWorld, humanAdvancedSerialized.FindProperty("advancedWorld").objectReferenceValue);
+
+            var hudSerialized = new SerializedObject(hud);
+            Assert.AreSame(advancedWorld, hudSerialized.FindProperty("advancedWorld").objectReferenceValue);
 
             var populationSerialized = new SerializedObject(population);
             Assert.AreSame(social, populationSerialized.FindProperty("socialCognition").objectReferenceValue);
