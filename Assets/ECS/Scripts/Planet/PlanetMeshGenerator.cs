@@ -13,9 +13,26 @@ namespace ECS.Planet
         [SerializeField, Range(0f, 1f)] private float seaLevel = 0.49f;
         [SerializeField, Range(0.25f, 3.3f)] private float continentScale = 1f;
         [SerializeField, Range(0.5f, 8.3f)] private float detailScale = 3.33f;
+        [SerializeField, Range(-1f, 1f)] private float worldSeaLevelOffset;
+        [SerializeField, Range(-10f, 10f)] private float worldTemperatureOffset;
+        [SerializeField, Range(0f, 5f)] private float worldVegetationBoost = 1f;
         private Mesh generatedMesh;
 
         public float PlanetRadius => settings != null ? settings.Radius : 1000f;
+
+        public void ApplyWorldParameters(float seaLevelOffset, float temperatureOffset, float vegetationBoost)
+        {
+            float nextSea = Mathf.Clamp(seaLevelOffset, -1f, 1f);
+            float nextTemperature = Mathf.Clamp(temperatureOffset, -10f, 10f);
+            float nextVegetation = Mathf.Clamp(vegetationBoost, 0f, 5f);
+            if (Mathf.Approximately(worldSeaLevelOffset, nextSea) &&
+                Mathf.Approximately(worldTemperatureOffset, nextTemperature) &&
+                Mathf.Approximately(worldVegetationBoost, nextVegetation)) return;
+            worldSeaLevelOffset = nextSea;
+            worldTemperatureOffset = nextTemperature;
+            worldVegetationBoost = nextVegetation;
+            if (isActiveAndEnabled && settings != null) Generate();
+        }
 
         private void Awake() { if (generateOnAwake) Generate(); }
 
@@ -59,15 +76,16 @@ namespace ECS.Planet
                     float continental = SampleNoise(direction, continentScale * settings.NoiseScale, seed);
                     float detail = SampleNoise(direction, detailScale * settings.NoiseScale, seed + 17.3f);
                     float mountain = SampleNoise(direction, detailScale * 2.8f * settings.NoiseScale, seed + 71.9f);
+                    float effectiveSeaLevel = Mathf.Clamp01(seaLevel + worldSeaLevelOffset * 0.08f);
                     float proceduralLand = Mathf.SmoothStep(0f, 1f,
-                        Mathf.InverseLerp(seaLevel - 0.045f, seaLevel + 0.045f, continental));
+                        Mathf.InverseLerp(effectiveSeaLevel - 0.045f, effectiveSeaLevel + 0.045f, continental));
                     float latitudeDegrees = vv * 180f - 90f;
                     float longitudeDegrees = uu * 360f;
                     bool geographicLand = EarthGeographyData.IsLand(latitudeDegrees, longitudeDegrees);
                     float landMask = useEarthInspiredGeography ? (geographicLand ? 1f : 0f) : proceduralLand;
                     float river = useEarthInspiredGeography && geographicLand
                         ? EarthGeographyData.RiverInfluence(latitudeDegrees, longitudeDegrees) : 0f;
-                    float landRelief = (continental - seaLevel) * 2.4f + (detail - 0.5f) * 0.34f;
+                    float landRelief = (continental - effectiveSeaLevel) * 2.4f + (detail - 0.5f) * 0.34f;
                     landRelief -= river * 0.11f;
                     float oceanRelief = -0.025f - (0.5f - continental) * 0.14f;
                     float mountainRelief = Mathf.Pow(Mathf.Clamp01(mountain), 3f) * 0.25f * landMask;
@@ -77,8 +95,10 @@ namespace ECS.Planet
 
                     float elevation01 = Mathf.Clamp01(0.5f + elevation * 1.8f);
                     float moisture = SampleNoise(direction, detailScale * 0.72f * settings.NoiseScale, seed + 133.7f);
+                    moisture = Mathf.Clamp01(moisture * Mathf.Lerp(0.55f, 1.25f, worldVegetationBoost / 5f));
                     float latitudeFactor = Mathf.Abs(direction.y);
-                    float temperature = Mathf.Clamp01(1f - latitudeFactor * 0.88f - Mathf.Max(0f, elevation) * 0.45f);
+                    float temperature = Mathf.Clamp01(1f - latitudeFactor * 0.88f -
+                        Mathf.Max(0f, elevation) * 0.45f + worldTemperatureOffset * 0.02f);
                     BiomeType biome = elevation01 < 0.49f ? BiomeType.Ocean :
                         PlanetBiomeClassifier.Classify(latitudeFactor, elevation01, moisture, temperature);
                     Color color = PlanetBiomeClassifier.GetRepresentativeColor(biome);
