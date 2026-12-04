@@ -14,12 +14,13 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 4 initial human identity/needs model and utility-AI scoring prototype
 - [x] Phase 5 abstract survival action execution and finite starter resource pool
 - [x] Phase 6 basic pair formation, pregnancy timer and child registration prototype
+- [x] Phase 7 partial local JSON save/load for clock, population, family state and camp resources
 - [ ] Unity editor compilation and test execution
 - [ ] Earth-authentic land/ocean geography, rivers, terrain streaming and materials
 - [ ] Human movement, spatial perception, physical resource interaction and animations
 - [ ] Multi-generation family systems, genetics, learning, population aggregation and civilization systems
 - [ ] Economy, technology, government, God Mode, Human Mode and wildlife
-- [ ] Save/load, Android profiling, APK/AAB release validation
+- [ ] Complete-world save coverage, Android profiling, APK/AAB release validation
 
 A checked item above means source files have been added, not that a Unity build has been verified. See each phase document for its exact scope and limitations.
 
@@ -28,7 +29,7 @@ A checked item above means source files have been added, not that a Unity build 
 - `Assets/ECS/Scripts/Core` — clock, settings and simulation driver
 - `Assets/ECS/Scripts/Planet` — planet mesh and biome foundation
 - `Assets/ECS/Scripts/Camera` — planetary navigation
-- `Assets/ECS/Scripts/Humans` — human data, utility-AI planner and abstract action execution
+- `Assets/ECS/Scripts/Humans` — human data, utility-AI planner, action execution, family prototype and local persistence
 - `Assets/ECS/Tests/EditMode` — clock unit tests
 - `Documentation` — requirements, phase setup and acceptance criteria
 
@@ -44,7 +45,8 @@ A checked item above means source files have been added, not that a Unity build 
 8. Create a Planet GameObject with MeshFilter, MeshRenderer, MeshCollider and `PlanetMeshGenerator`; assign the settings asset and a URP-compatible material.
 9. Add `PlanetaryCameraController` to the scene camera.
 10. Add `HumanSimulationSystem` to the simulation root and assign the SimulationDriver.
-11. Run the EditMode tests through **Window → General → Test Runner**.
+11. Add `HumanFamilySystem` and `HumanSaveSystem` to the same root; assign references if automatic discovery is not desired.
+12. Run the EditMode tests through **Window → General → Test Runner**.
 
 Exact Unity editor patch and package versions must be recorded from the installed editor rather than guessed.
 
@@ -71,3 +73,4 @@ At 1×, one real-world day advances exactly one in-game year of 365 days. The cl
 - [Phase 4 — Human AI foundation](Documentation/PHASE_4_HUMAN_AI_FOUNDATION.md)
 - [Phase 5 — Human action execution](Documentation/PHASE_5_HUMAN_ACTION_EXECUTION.md)
 - [Phase 6 — Family and births](Documentation/PHASE_6_FAMILY_AND_BIRTHS.md)
+- [Phase 7 — Local save/load](Documentation/PHASE_7_LOCAL_SAVE_LOAD.md)
