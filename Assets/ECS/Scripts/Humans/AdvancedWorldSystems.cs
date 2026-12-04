@@ -281,22 +281,46 @@ namespace ECS.Humans
         public List<WildlifeSpecies> species = new List<WildlifeSpecies>();
         public float pollution;
         public float temperatureAnomaly;
+
         public void Advance(float gameDays)
         {
-            if (gameDays < 0f || float.IsNaN(gameDays) || float.IsInfinity(gameDays))
+            if (!IsFinite(gameDays) || gameDays < 0f)
                 throw new ArgumentOutOfRangeException(nameof(gameDays));
             if (species == null) species = new List<WildlifeSpecies>();
-            float pollutionPenalty = Mathf.Clamp01(pollution / 100f);
+
+            pollution = Mathf.Clamp(IsFinite(pollution) ? pollution : 0f, 0f, 100f);
+            temperatureAnomaly = Mathf.Clamp(IsFinite(temperatureAnomaly) ? temperatureAnomaly : 0f, -20f, 20f);
+            float pollutionPenalty = pollution / 100f;
+            float temperaturePenalty = Mathf.Clamp01(Mathf.Abs(temperatureAnomaly) / 20f) * 0.35f;
+
             for (int i = 0; i < species.Count; i++)
             {
                 WildlifeSpecies s = species[i];
                 if (s == null) continue;
-                float capacity = Mathf.Max(0f, s.carryingCapacity * Mathf.Clamp01(s.habitatQuality) *
-                    Mathf.Clamp01(s.foodAvailability) * (1f - pollutionPenalty));
-                float pressure = Mathf.Max(0f, s.harvestPressure);
-                float growth = s.growthRate * s.population * (1f - s.population / Mathf.Max(1f, capacity));
-                s.population = Mathf.Clamp(s.population + (growth - pressure) * gameDays, 0f, Mathf.Max(capacity, s.population));
+
+                float population = Mathf.Max(0f, IsFinite(s.population) ? s.population : 0f);
+                float baseCapacity = Mathf.Max(0f, IsFinite(s.carryingCapacity) ? s.carryingCapacity : 0f);
+                float habitat = Mathf.Clamp01(IsFinite(s.habitatQuality) ? s.habitatQuality : 0f);
+                float food = Mathf.Clamp01(IsFinite(s.foodAvailability) ? s.foodAvailability : 0f);
+                float growthRate = Mathf.Clamp(IsFinite(s.growthRate) ? s.growthRate : 0f, 0f, 1f);
+                float harvest = Mathf.Max(0f, IsFinite(s.harvestPressure) ? s.harvestPressure : 0f);
+                float capacity = baseCapacity * habitat * food * (1f - pollutionPenalty) * (1f - temperaturePenalty);
+                float growth = growthRate * population *
+                    (1f - population / Mathf.Max(1f, capacity));
+                float nextPopulation = population + (growth - harvest) * gameDays;
+                s.population = Mathf.Clamp(IsFinite(nextPopulation) ? nextPopulation : 0f,
+                    0f, Mathf.Max(capacity, population));
+                s.carryingCapacity = baseCapacity;
+                s.habitatQuality = habitat;
+                s.foodAvailability = food;
+                s.growthRate = growthRate;
+                s.harvestPressure = harvest;
             }
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
     }
 
