@@ -150,7 +150,20 @@ namespace ECS.Humans
             if (distance > node.interactionRadius)
             {
                 float travel = Mathf.Max(0f, MovementUnitsPerGameHour) * gameHours;
-                human.worldPosition = Vector3.MoveTowards(human.worldPosition, node.position, travel);
+                Vector3 from = human.worldPosition;
+                Vector3 to = node.position;
+                if (from.sqrMagnitude > 0.001f && to.sqrMagnitude > 0.001f)
+                {
+                    float radius = Mathf.Max(1f, (from.magnitude + to.magnitude) * 0.5f);
+                    float arcDistance = Vector3.Angle(from, to) * Mathf.Deg2Rad * radius;
+                    float fraction = arcDistance <= 0.001f ? 1f : Mathf.Clamp01(travel / arcDistance);
+                    human.worldPosition = Vector3.Slerp(from, to, fraction);
+                }
+                else
+                {
+                    // Keep deterministic behaviour for test/editor agents not yet placed on a sphere.
+                    human.worldPosition = Vector3.MoveTowards(from, to, travel);
+                }
                 return;
             }
 
