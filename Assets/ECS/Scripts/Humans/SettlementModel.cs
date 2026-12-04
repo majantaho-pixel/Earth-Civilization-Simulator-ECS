@@ -158,8 +158,17 @@ namespace ECS.Humans
 
             var occupied = new List<Vector3>();
             for (int i = 0; i < buildings.Count; i++)
-                if (buildings[i] != null && buildings[i].position.sqrMagnitude > 0.001f)
-                    occupied.Add(buildings[i].position);
+            {
+                SettlementBuilding existing = buildings[i];
+                if (existing == null) continue;
+                if (existing.position.sqrMagnitude <= 0.001f)
+                {
+                    // Migrate legacy buildings that predate persisted surface positions.
+                    Vector3 legacyTangent = Quaternion.AngleAxis(i * 8f, normal) * tangent;
+                    existing.position = (normal + legacyTangent * (i * 5f / radius)).normalized * radius;
+                }
+                occupied.Add(existing.position);
+            }
 
             for (int attempt = 0; attempt < 64; attempt++)
             {
