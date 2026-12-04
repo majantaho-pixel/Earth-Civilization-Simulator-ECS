@@ -9,23 +9,25 @@ This increment adds reusable source foundations for several previously unchecked
 - `BuildingPlacementValidator`: rejects water, excessive slope, spacing conflicts and positions outside a settlement build radius. Production prefabs, placement UI and logistics remain outstanding.
 - `ProductionInventory` and `ProductionRecipe`: input/output batch conversion, worker-hour limits, wages and a basic treasury tax return. Recipe validation now rejects invalid/negative inputs, aggregates duplicate ingredients, and preflights inventory/treasury mutations before committing. Regression tests cover negative and duplicate ingredients. Merchant agents, market routing, transport and multi-settlement balancing remain outstanding.
 - `GovernanceState`, `NationState` and `DiplomaticRecord`: persistent model primitives for nations and relations. No autonomous state formation, diplomacy AI, military simulation or warfare is implemented here.
+- `PlanetMeshGenerator.ApplyWorldParameters`: connects bounded God Mode sea-level, temperature and vegetation parameters to planet regeneration. This is a global procedural adjustment, not local terrain sculpting.
 - `EcosystemState` and `WildlifeSpecies`: bounded population growth using carrying capacity, habitat, food, pollution and harvest pressure. Food webs, migration, disease, climate simulation and actual wildlife agents remain outstanding.
-- `KnowledgeDiffusion`: proximity-based transfer of explicit known facts. This is not a semantic knowledge graph and does not establish truth or provenance.
-- `GodModeWorldEdits`: bounded parameters for sea level, climate, vegetation and resource multipliers. A production editor UI and terrain remeshing integration remain outstanding.
-- `ExtendedWorldState`: versioned JSON model for nations, diplomacy, wildlife and world-edit parameters. It is now persisted by `HumanSaveSystem` in save format 7; complete-world persistence remains pending because environment, detailed terrain, weather, transport, military units and other world systems are not yet represented.
+- `KnowledgeDiffusion`: tick-scheduled proximity-based transfer of explicit known facts. Distances use spherical surface arcs for placed residents and Euclidean distance for unplaced agents. This is not a semantic knowledge graph and does not establish truth or provenance.
+- `GodModeWorldEdits`: bounded parameters for sea level, climate, vegetation and resource multipliers. The demo HUD exposes touch-friendly controls; sea-level/climate/vegetation edits regenerate the planet mesh, and the resource multiplier affects renewable resource regeneration. Per-region terrain sculpting and production UI remain outstanding.
+- `ExtendedWorldState`: versioned JSON model for nations, diplomacy, wildlife and world-edit parameters. It is persisted by `HumanSaveSystem` in save format 7, with null-list/default normalization and finite-value bounds; complete-world persistence remains pending because detailed terrain, weather, transport, military units and other world systems are not yet represented.
+- `AdvancedWorldSimulationSystem`: subscribes to the deterministic simulation clock, advances the bounded wildlife model, performs periodic proximity knowledge exchange, respects the advanced-systems pause flag and shares state with local saves. The demo-scene bootstrapper wires it to the population, save system and planet generator.
 - Heritable stature, strength, resilience and fertility traits with bounded mutation and generation tracking for newborns; ancestry references already persist through the human save object.
 - EditMode test source for the new foundations, including inheritance and generation progression.
 
 ## Important limitations
 
-The geographic rings are coarse hand-authored approximations, not authoritative GIS data, satellite imagery, surveyed coastlines or elevation models. River lines currently influence terrain relief only as a shallow valley mask; they are not hydrological networks. The spherical pathfinder requires a caller-provided waypoint graph and is not yet connected to NPC movement. Production, governance, ecology and world-edit classes are model foundations and are not yet scheduled by the main simulation driver.
+The geographic rings are coarse hand-authored approximations, not authoritative GIS data, satellite imagery, surveyed coastlines or elevation models. River lines currently influence terrain relief only as a shallow valley mask; they are not hydrological networks. The spherical pathfinder requires a caller-provided waypoint graph and is not yet connected to NPC movement. Terrain-aware A* is not yet connected to NPC movement. Building placement remains validation-only without production prefabs or logistics. Production recipes are reusable models but are not yet scheduled as autonomous jobs. Governance remains data-only. Wildlife population updates and proximity knowledge diffusion are now scheduled by `AdvancedWorldSimulationSystem`; global God Mode environment controls are wired to the planet generator, but no regional terrain sculpting, climate/weather simulation or wildlife agents exist yet.
 
 ## Acceptance still required
 
 1. Open the project in Unity 6.0.23f1 and resolve all package imports and C# compilation errors.
 2. Run the complete EditMode suite, including `AdvancedWorldSystemsTests`.
-3. Integrate navigation, placement, production, governance, ecology and world-edit systems into the demo scene and simulation tick.
-4. Connect `ExtendedWorldState` to the primary versioned save/migration pipeline.
+3. Integrate terrain-aware navigation, building placement UI/logistics, autonomous production, governance/diplomacy and full ecology agents into the demo scene and simulation tick. Wildlife population updates, proximity knowledge exchange and global God Mode environment controls are now integrated.
+4. Extend the versioned save/migration pipeline to cover detailed terrain, weather, transport, military units, full economy and all future simulation subsystems; the current nations/diplomacy/wildlife/world-edit slice is already stored in save format 7.
 5. Replace approximate geographic silhouettes with a properly licensed, resolution-appropriate Earth dataset and streamed terrain tiles.
 6. Build and profile on supported Android devices; verify touch input, memory, thermal behaviour and release signing.
 
