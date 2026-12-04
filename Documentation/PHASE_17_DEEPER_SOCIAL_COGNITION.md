@@ -29,6 +29,8 @@ The relationship/memory collections are serialized with each human, but full wor
 ## Tests authored
 - EnsureStateCreatesSocialCollectionsAndInitialGoals
 - ConversationCreatesReciprocalRelationshipAndMemory
+- SharedResearchCreatesCollaborationMemoryAndAdvancesGoal
 - SocialStateSurvivesJsonSerialization
+- BootstrapperCreatesSceneAndWiresPhase16And17Systems (demo-scene integration smoke test)
 
 Run these with Unity Test Runner → EditMode after importing the repository into a Unity 6 LTS project. A phase cannot pass its acceptance gate until Unity compilation, test execution and scene runtime checks succeed.
