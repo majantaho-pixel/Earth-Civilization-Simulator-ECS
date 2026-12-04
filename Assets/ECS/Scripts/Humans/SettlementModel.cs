@@ -35,9 +35,11 @@ namespace ECS.Humans
         public Vector3 center;
         public List<SettlementBuilding> buildings = new List<SettlementBuilding>();
         public SettlementConstructionProject activeProject;
+        public IReadOnlyList<SettlementBuilding> Buildings { get { EnsureBuildings(); return buildings; } }
 
         public int BuildingCount(SettlementBuildingKind kind)
         {
+            EnsureBuildings();
             int count = 0;
             for (int i = 0; i < buildings.Count; i++)
                 if (buildings[i] != null && buildings[i].kind == kind) count++;
@@ -116,6 +118,7 @@ namespace ECS.Humans
                 activeProject.workRemaining - workers * gameHours);
             if (activeProject.workRemaining > 0f) return false;
 
+            EnsureBuildings();
             buildings.Add(new SettlementBuilding
             {
                 id = Guid.NewGuid().ToString("N"),
@@ -135,6 +138,11 @@ namespace ECS.Humans
 
             resources.foodCapacity = 100f + StorageCapacityBonus;
             resources.food = Mathf.Clamp(resources.food + FoodProductionPerGameHour * gameHours, 0f, resources.foodCapacity);
+        }
+
+        private void EnsureBuildings()
+        {
+            if (buildings == null) buildings = new List<SettlementBuilding>();
         }
 
         private static void GetRecipe(SettlementBuildingKind kind, out float wood, out float work)
