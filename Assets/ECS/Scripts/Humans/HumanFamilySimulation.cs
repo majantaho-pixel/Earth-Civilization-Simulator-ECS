@@ -106,6 +106,8 @@ namespace ECS.Humans
         {
             int seed = unchecked((int)(tick * 31L + StableHash(mother.id) + birthIndex));
             var random = new System.Random(seed);
+            HumanGenetics motherGenes = mother.genetics ?? new HumanGenetics();
+            HumanGenetics fatherGenes = father != null ? (father.genetics ?? new HumanGenetics()) : motherGenes;
             return new HumanAgent
             {
                 id = Guid.NewGuid().ToString("N"),
@@ -118,6 +120,14 @@ namespace ECS.Humans
                 motherId = mother.id,
                 fatherId = father != null ? father.id : string.Empty,
                 needs = new HumanNeeds(),
+                genetics = new HumanGenetics
+                {
+                    stature = Inherit(motherGenes.stature, fatherGenes.stature, random),
+                    strength = Inherit(motherGenes.strength, fatherGenes.strength, random),
+                    resilience = Inherit(motherGenes.resilience, fatherGenes.resilience, random),
+                    fertility = Inherit(motherGenes.fertility, fatherGenes.fertility, random),
+                    generation = Mathf.Max(motherGenes.generation, fatherGenes.generation) + 1
+                },
                 personality = new HumanPersonality
                 {
                     curiosity = (float)random.NextDouble(),
@@ -128,7 +138,21 @@ namespace ECS.Humans
             };
         }
 
-        private static float Inherit(float mother, float father, System.Random random)\n        {\n            float midpoint = (mother + father) * 0.5f;\n            float mutation = ((float)random.NextDouble() - 0.5f) * 0.08f;\n            return Mathf.Clamp01(midpoint + mutation);\n        }\n\n        private static int StableHash(string value)
+        private static float Inherit(float mother, float father, System.Random random)
+        {
+            float midpoint = (mother + father) * 0.5f;
+            float mutation = ((float)random.NextDouble() - 0.5f) * 0.08f;
+            return Mathf.Clamp01(midpoint + mutation);
+        }
+
+        private static float Inherit(float mother, float father, System.Random random)
+        {
+            float midpoint = (mother + father) * 0.5f;
+            float mutation = ((float)random.NextDouble() - 0.5f) * 0.08f;
+            return Mathf.Clamp01(midpoint + mutation);
+        }
+
+        private static int StableHash(string value)
         {
             unchecked
             {
