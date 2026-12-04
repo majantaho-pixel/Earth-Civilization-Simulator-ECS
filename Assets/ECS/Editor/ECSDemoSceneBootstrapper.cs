@@ -123,6 +123,7 @@ namespace ECS.EditorTools
             var hudObject = new SerializedObject(hud);
             hudObject.FindProperty("controls").objectReferenceValue = controls;
             hudObject.FindProperty("population").objectReferenceValue = humans;
+            hudObject.FindProperty("advancedWorld").objectReferenceValue = advancedWorld;
             hudObject.ApplyModifiedPropertiesWithoutUndo();
 
             SocialCognitionSystem social = simulationRoot.AddComponent<SocialCognitionSystem>();
