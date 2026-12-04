@@ -60,6 +60,37 @@ for path in asmdef_files:
 if not asmdef_files:
     fail("No assembly definitions were found under Assets")
 
+# Cross-check the automated Unity workflows against real project entry points.
+android_workflow = ROOT / ".github" / "workflows" / "android-apk.yml"
+build_entry = ROOT / "Assets" / "ECS" / "Editor" / "ECSAndroidBuild.cs"
+if not android_workflow.is_file() or not build_entry.is_file():
+    fail("Android build workflow or editor build entry point is missing")
+else:
+    workflow_text = android_workflow.read_text(encoding="utf-8")
+    build_text = build_entry.read_text(encoding="utf-8")
+    if "targetPlatform: Android" not in workflow_text:
+        fail("Android workflow does not target Android")
+    if "buildMethod: ECS.EditorTools.ECSAndroidBuild.BuildAndroid" not in workflow_text:
+        fail("Android workflow does not call the existing APK build entry point")
+    if "modules:" in workflow_text:
+        fail("Android workflow contains an unsupported modules input")
+    if "Builds/EarthCivilizationSimulator.apk" not in build_text:
+        fail("Editor build entry point does not create the documented APK path")
+    if "Builds/EarthCivilizationSimulator.apk" not in workflow_text:
+        fail("Android workflow artifact path does not match the Editor build output")
+
+test_workflow = ROOT / ".github" / "workflows" / "unity-editmode-tests.yml"
+if not test_workflow.is_file():
+    fail("Unity EditMode test workflow is missing")
+else:
+    test_text = test_workflow.read_text(encoding="utf-8")
+    if "game-ci/unity-test-runner@v4" not in test_text or "testMode: EditMode" not in test_text:
+        fail("Unity EditMode workflow is missing its test runner or EditMode configuration")
+
+activation_workflow = ROOT / ".github" / "workflows" / "unity-activation-file.yml"
+if activation_workflow.exists():
+    fail("Deprecated Unity activation-file workflow must not be present")
+
 if errors:
     print("PROJECT VALIDATION FAILED")
     for error in errors:
@@ -70,3 +101,6 @@ print("PROJECT VALIDATION PASSED")
 print(f"Unity project version: {(version_path.read_text(encoding='utf-8').strip())}")
 print(f"Assembly definitions checked: {len(asmdef_files)}")
 print("Required package manifest entries are present.")
+print("Android workflow, APK output path, and EditMode runner wiring are consistent.")
+if not (ROOT / "ProjectSettings" / "GraphicsSettings.asset").exists():
+    print("NOTE: No committed GraphicsSettings.asset; the planet shader includes a Built-in pipeline fallback.")
