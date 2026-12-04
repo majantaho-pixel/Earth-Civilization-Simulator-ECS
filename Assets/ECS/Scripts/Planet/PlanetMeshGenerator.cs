@@ -18,6 +18,18 @@ namespace ECS.Planet
 
         private void Awake() { if (generateOnAwake) Generate(); }
 
+        public Vector3 GetSurfacePoint(Vector3 direction, float normalOffset = 0.5f)
+        {
+            Vector3 normal = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.up;
+            MeshCollider collider = GetComponent<MeshCollider>();
+            float radius = PlanetRadius;
+            Ray ray = new Ray(transform.position + normal * radius * 2f, -normal);
+            RaycastHit hit;
+            if (collider != null && collider.Raycast(ray, out hit, radius * 3f))
+                return hit.point + hit.normal * normalOffset;
+            return transform.position + normal * (radius + normalOffset);
+        }
+
         [ContextMenu("Generate Planet")]
         public void Generate()
         {
