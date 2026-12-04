@@ -263,6 +263,76 @@ namespace ECS.Humans
         }
     }
 
+    public static class GovernanceSimulation
+    {
+        public static void Advance(ExtendedWorldState state, SettlementModel settlement,
+            int livingPopulation, float treasury, float foodStock, float waterStock, float gameDays)
+        {
+            if (state == null) throw new ArgumentNullException(nameof(state));
+            if (settlement == null) return;
+            if (!IsFinite(gameDays) || gameDays < 0f) throw new ArgumentOutOfRangeException(nameof(gameDays));
+            if (state.nations == null) state.nations = new List<NationState>();
+            if (state.diplomacy == null) state.diplomacy = new List<DiplomaticRecord>();
+
+            string nationId = "nation_" + settlement.settlementId;
+            NationState nation = state.nations.Find(x => x != null && x.id == nationId);
+            bool institutionsReady = livingPopulation >= 8 &&
+                settlement.BuildingCount(SettlementBuildingKind.Shelter) > 0 &&
+                settlement.BuildingCount(SettlementBuildingKind.Storehouse) > 0;
+            if (nation == null && institutionsReady)
+            {
+                nation = new NationState
+                {
+                    id = nationId,
+                    name = string.IsNullOrWhiteSpace(settlement.displayName)
+                        ? "First Nation" : settlement.displayName + " Nation",
+                    settlementId = settlement.settlementId,
+                    population = livingPopulation,
+                    treasury = Mathf.Max(0f, IsFinite(treasury) ? treasury : 0f),
+                    legitimacy = 0.55f,
+                    laws = new List<string> { "Community charter" }
+                };
+                state.nations.Add(nation);
+            }
+
+            if (nation == null) return;
+            nation.population = Mathf.Max(0, livingPopulation);
+            nation.treasury = Mathf.Max(0f, IsFinite(treasury) ? treasury : 0f);
+            float foodSecurity = Mathf.Clamp01((IsFinite(foodStock) ? foodStock : 0f) / 100f);
+            float waterSecurity = Mathf.Clamp01((IsFinite(waterStock) ? waterStock : 0f) / 100f);
+            float serviceScore = (foodSecurity + waterSecurity) * 0.5f;
+            float adjustment = (serviceScore - 0.5f) * Mathf.Min(gameDays, 30f) * 0.01f;
+            nation.legitimacy = Mathf.Clamp01((IsFinite(nation.legitimacy) ? nation.legitimacy : 0.5f) + adjustment);
+
+            for (int i = 0; i < state.nations.Count; i++)
+            {
+                NationState a = state.nations[i];
+                if (a == null || string.IsNullOrEmpty(a.id)) continue;
+                for (int j = i + 1; j < state.nations.Count; j++)
+                {
+                    NationState b = state.nations[j];
+                    if (b == null || string.IsNullOrEmpty(b.id)) continue;
+                    bool exists = state.diplomacy.Exists(x => x != null &&
+                        ((x.nationA == a.id && x.nationB == b.id) ||
+                         (x.nationA == b.id && x.nationB == a.id)));
+                    if (!exists)
+                        state.diplomacy.Add(new DiplomaticRecord
+                        {
+                            nationA = a.id,
+                            nationB = b.id,
+                            relation = DiplomaticRelation.Neutral,
+                            trust = 0.5f
+                        });
+                }
+            }
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+    }
+
     [Serializable]
     public sealed class WildlifeSpecies
     {
