@@ -119,6 +119,9 @@ namespace ECS.EditorTools
             controlObject.FindProperty("simulation").objectReferenceValue = driver;
             controlObject.FindProperty("planetaryCamera").objectReferenceValue = camera.GetComponent<PlanetaryCameraController>();
             controlObject.ApplyModifiedPropertiesWithoutUndo();
+            var humanControlObject = new SerializedObject(humans);
+            humanControlObject.FindProperty("worldControls").objectReferenceValue = controls;
+            humanControlObject.ApplyModifiedPropertiesWithoutUndo();
             WorldControlHud hud = simulationRoot.AddComponent<WorldControlHud>();
             var hudObject = new SerializedObject(hud);
             hudObject.FindProperty("controls").objectReferenceValue = controls;
