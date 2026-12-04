@@ -1,7 +1,7 @@
 {
   "name": "ECS.Humans",
   "rootNamespace": "ECS.Humans",
-  "references": ["ECS.Core", "ECS.Planet"],
+  "references": ["ECS.Core", "ECS.Planet", "ECS.Camera"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
