@@ -19,6 +19,7 @@ namespace ECS.Humans
         [SerializeField] private HumanResourcePool resources = new HumanResourcePool();
         [SerializeField] private WorldResourceField worldResources = WorldResourceField.CreateStarterField();
         [SerializeField] private SettlementModel settlement = new SettlementModel();
+        [SerializeField] private TechnologyProgression technology = new TechnologyProgression();
 
         private readonly List<HumanAgent> humans = new List<HumanAgent>();
         private readonly UtilityAiPlanner planner = new UtilityAiPlanner();
@@ -31,8 +32,9 @@ namespace ECS.Humans
         public HumanResourcePool Resources => resources;
         public WorldResourceField WorldResources => worldResources;
         public SettlementModel Settlement => settlement;
+        public TechnologyProgression Technology => technology;
 
-        public void RestorePopulation(List<HumanAgent> restoredHumans, HumanResourcePool restoredResources, WorldResourceField restoredWorldResources = null, SettlementModel restoredSettlement = null)
+        public void RestorePopulation(List<HumanAgent> restoredHumans, HumanResourcePool restoredResources, WorldResourceField restoredWorldResources = null, SettlementModel restoredSettlement = null, TechnologyProgression restoredTechnology = null)
         {
             humans.Clear();
             if (restoredHumans != null) humans.AddRange(restoredHumans);
@@ -41,6 +43,8 @@ namespace ECS.Humans
             if (worldResources == null) worldResources = WorldResourceField.CreateStarterField();
             if (restoredSettlement != null) settlement = restoredSettlement;
             if (settlement == null) settlement = new SettlementModel();
+            if (restoredTechnology != null) technology = restoredTechnology;
+            if (technology == null) technology = new TechnologyProgression();
             previousTickGameSeconds = simulation != null && simulation.Clock != null
                 ? simulation.Clock.ElapsedGameSeconds : 0d;
         }
@@ -73,6 +77,7 @@ namespace ECS.Humans
 
             if (worldResources == null) worldResources = WorldResourceField.CreateStarterField();
             if (settlement == null) settlement = new SettlementModel();
+            if (technology == null) technology = new TechnologyProgression();
             previousTickGameSeconds = simulation.Clock.ElapsedGameSeconds;
             simulation.Clock.Tick += OnSimulationTick;
         }
@@ -90,7 +95,11 @@ namespace ECS.Humans
                 settlement.TryStartRecommendedProject(humans.Count, resources, out _);
 
             bool needsStarterWood = settlement.BuildingCount(SettlementBuildingKind.Shelter) == 0 && resources.wood < 12f;
+            if (humans.Count > 0 && string.IsNullOrEmpty(technology.ActiveResearchId))
+                technology.TryBeginNextAvailable(humans.Count, resources, out _);
             int constructionWorkers = 0;
+            bool researchAssigned = false;
+            float researchPoints = 0f;
             for (int i = 0; i < humans.Count; i++)
             {
                 HumanAgent human = humans[i];
@@ -101,7 +110,15 @@ namespace ECS.Humans
                 human.needs.thirst = Mathf.Clamp(human.needs.thirst + thirstPerGameHour * gameHours, 0f, 100f);
                 human.needs.fatigue = Mathf.Clamp(human.needs.fatigue + fatiguePerGameHour * gameHours, 0f, 100f);
                 human.currentActivity = needsStarterWood ? HumanActivity.Gather : planner.ChooseActivity(human);
-                if (settlement.activeProject != null && human.needs.hunger < 65f &&
+                if (!researchAssigned && !string.IsNullOrEmpty(technology.ActiveResearchId) &&
+                    human.needs.hunger < 65f && human.needs.thirst < 65f &&
+                    human.needs.fatigue < 70f && human.health > 50f)
+                {
+                    human.currentActivity = HumanActivity.Research;
+                    researchAssigned = true;
+                    researchPoints += gameHours * (0.5f + human.personality.industriousness);
+                }
+                if (settlement.activeProject != null && human.currentActivity != HumanActivity.Research && human.needs.hunger < 65f &&
                     human.needs.thirst < 65f && human.needs.fatigue < 70f && human.health > 50f)
                 {
                     human.currentActivity = HumanActivity.BuildShelter;
@@ -113,6 +130,7 @@ namespace ECS.Humans
 
             settlement.AdvanceConstruction(gameHours, constructionWorkers);
             settlement.Produce(gameHours, resources);
+            if (researchPoints > 0f) technology.AddResearchPoints(researchPoints);
         }
 
         private void OnDestroy()
