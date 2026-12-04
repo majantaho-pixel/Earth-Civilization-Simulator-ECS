@@ -36,6 +36,7 @@ namespace ECS.Humans
             if (restoredHumans != null) humans.AddRange(restoredHumans);
             if (restoredResources != null) resources = restoredResources;
             if (restoredWorldResources != null) worldResources = restoredWorldResources;
+            if (worldResources == null) worldResources = WorldResourceField.CreateStarterField();
             previousTickGameSeconds = simulation != null && simulation.Clock != null
                 ? simulation.Clock.ElapsedGameSeconds : 0d;
         }
@@ -66,6 +67,7 @@ namespace ECS.Humans
                 humans.Add(HumanAgent.CreateFounder(femaleFounderName, BiologicalSex.Female, Vector3.zero, 2002));
             }
 
+            if (worldResources == null) worldResources = WorldResourceField.CreateStarterField();
             previousTickGameSeconds = simulation.Clock.ElapsedGameSeconds;
             simulation.Clock.Tick += OnSimulationTick;
         }
