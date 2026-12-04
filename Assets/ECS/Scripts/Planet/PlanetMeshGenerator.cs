@@ -10,8 +10,8 @@ namespace ECS.Planet
         [SerializeField] private PlanetSettings settings;
         [SerializeField] private bool generateOnAwake = true;
         [SerializeField, Range(0f, 1f)] private float seaLevel = 0.49f;
-        [SerializeField, Range(0.001f, 0.1f)] private float continentScale = 0.012f;
-        [SerializeField, Range(0.001f, 0.2f)] private float detailScale = 0.045f;
+        [SerializeField, Range(0.5f, 8f)] private float continentScale = 2.4f;
+        [SerializeField, Range(1f, 20f)] private float detailScale = 8f;
         private Mesh generatedMesh;
 
         public float PlanetRadius => settings != null ? settings.Radius : 1000f;
