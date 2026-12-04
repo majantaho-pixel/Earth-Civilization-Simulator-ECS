@@ -46,7 +46,7 @@ A checked item above means source files have been added, not that a Unity build 
 - `Assets/ECS/Scripts/Planet` — planet mesh and biome foundation
 - `Assets/ECS/Scripts/Camera` — planetary navigation
 - `Assets/ECS/Scripts/Humans` — human AI/actions, family prototype, spatial gathering, settlement construction, autonomous research, market economy, first-person player, conversation/knowledge exchange, visual presenters, control modes and local persistence
-- `Assets/ECS/Tests/EditMode` — clock, human action, family, technology, resource, settlement, biome, planet-mesh and player-control tests
+- `Assets/ECS/Tests/EditMode` — clock, human action, family, technology, resource, settlement, biome, planet-mesh, player-control and knowledge-exchange tests
 - `Documentation` — requirements, phase setup and acceptance criteria
 
 ## Unity setup
