@@ -101,6 +101,7 @@ namespace ECS.EditorTools
             advancedWorldObject.FindProperty("simulation").objectReferenceValue = driver;
             advancedWorldObject.FindProperty("population").objectReferenceValue = humans;
             advancedWorldObject.FindProperty("saveSystem").objectReferenceValue = saves;
+            advancedWorldObject.FindProperty("planet").objectReferenceValue = generator;
             advancedWorldObject.ApplyModifiedPropertiesWithoutUndo();
 
             HumanVisualSystem visuals = simulationRoot.AddComponent<HumanVisualSystem>();
