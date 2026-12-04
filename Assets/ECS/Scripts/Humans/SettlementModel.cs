@@ -87,6 +87,17 @@ namespace ECS.Humans
             return true;
         }
 
+        public bool TryStartRecommendedProject(int population, HumanResourcePool resources, out string reason)
+        {
+            if (BuildingCount(SettlementBuildingKind.Shelter) == 0)
+                return QueueConstruction(SettlementBuildingKind.Shelter, population, resources, out reason);
+            if (population >= 4 && BuildingCount(SettlementBuildingKind.Farm) == 0)
+                return QueueConstruction(SettlementBuildingKind.Farm, population, resources, out reason);
+            if (population >= 6 && BuildingCount(SettlementBuildingKind.Storehouse) == 0)
+                return QueueConstruction(SettlementBuildingKind.Storehouse, population, resources, out reason);
+            reason = "No recommended building is currently unlocked.";
+            return false;
+        }
         public bool AdvanceConstruction(float gameHours, int workers)
         {
             if (float.IsNaN(gameHours) || float.IsInfinity(gameHours) || gameHours < 0f)
