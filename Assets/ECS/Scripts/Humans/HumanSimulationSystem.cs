@@ -191,7 +191,22 @@ namespace ECS.Humans
 
             settlement.AdvanceConstruction(gameHours, constructionWorkers);
             settlement.Produce(gameHours, resources);
-            if (researchPoints > 0f) technology.AddResearchPoints(researchPoints);
+            if (researchPoints > 0f)
+            {
+                string completedResearchId = technology.ActiveResearchId;
+                if (technology.AddResearchPoints(researchPoints) &&
+                    !string.IsNullOrEmpty(completedResearchId) && technology.IsCompleted(completedResearchId))
+                {
+                    string discovery = "Research discovery completed: " + completedResearchId;
+                    for (int i = 0; i < humans.Count; i++)
+                    {
+                        HumanAgent researcher = humans[i];
+                        if (researcher == null) continue;
+                        if (researcher.knownFacts == null) researcher.knownFacts = new List<string>();
+                        if (!researcher.knownFacts.Contains(discovery)) researcher.knownFacts.Add(discovery);
+                    }
+                }
+            }
         }
 
         private Vector3 GetSurfaceOrigin()
