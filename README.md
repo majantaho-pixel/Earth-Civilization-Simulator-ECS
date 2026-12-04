@@ -12,9 +12,10 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 2 procedural spherical mesh and planetary orbit/pan/zoom camera
 - [x] Phase 3 biome vocabulary and first-pass deterministic classifier
 - [x] Phase 4 initial human identity/needs model and utility-AI scoring prototype
+- [x] Phase 5 abstract survival action execution and finite starter resource pool
 - [ ] Unity editor compilation and test execution
 - [ ] Earth-authentic land/ocean geography, rivers, terrain streaming and materials
-- [ ] Human movement, perception, action execution, animations and resource interaction
+- [ ] Human movement, spatial perception, physical resource interaction and animations
 - [ ] Births, families, learning, population aggregation and civilization systems
 - [ ] Economy, technology, government, God Mode, Human Mode and wildlife
 - [ ] Save/load, Android profiling, APK/AAB release validation
@@ -26,7 +27,7 @@ A checked item above means source files have been added, not that a Unity build 
 - `Assets/ECS/Scripts/Core` — clock, settings and simulation driver
 - `Assets/ECS/Scripts/Planet` — planet mesh and biome foundation
 - `Assets/ECS/Scripts/Camera` — planetary navigation
-- `Assets/ECS/Scripts/Humans` — human data and utility-AI prototype
+- `Assets/ECS/Scripts/Humans` — human data, utility-AI planner and abstract action execution
 - `Assets/ECS/Tests/EditMode` — clock unit tests
 - `Documentation` — requirements, phase setup and acceptance criteria
 
@@ -67,3 +68,4 @@ At 1×, one real-world day advances exactly one in-game year of 365 days. The cl
 - [Phase 2 — Planet and camera](Documentation/PHASE_2_PLANET_AND_CAMERA.md)
 - [Phase 3 — Biomes](Documentation/PHASE_3_BIOMES.md)
 - [Phase 4 — Human AI foundation](Documentation/PHASE_4_HUMAN_AI_FOUNDATION.md)
+- [Phase 5 — Human action execution](Documentation/PHASE_5_HUMAN_ACTION_EXECUTION.md)
