@@ -168,7 +168,8 @@ namespace ECS.Humans
 
                 if (touch.phase == TouchPhase.Began)
                 {
-                    if (touch.position.x < Screen.width * 0.48f && moveTouchId < 0)
+                    if (touch.position.x < Screen.width * 0.48f &&
+                        touch.position.y < Screen.height * 0.78f && moveTouchId < 0)
                     {
                         moveTouchId = touch.fingerId;
                         moveTouchOrigin = touch.position;
