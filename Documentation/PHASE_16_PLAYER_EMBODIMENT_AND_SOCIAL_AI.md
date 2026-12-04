@@ -18,13 +18,15 @@ The player is a persistent human resident of the simulation, not a detached came
 - First-person camera, spherical surface movement, radial gravity/jump prototype, and visible first-person hand/forearm placeholders.
 - Teleport-to-surface API and centre-screen raycast teleport input.
 - Proximity conversation that reports an agent's current activity and one known fact.
-- Bounded per-agent fact memory and bidirectional knowledge exchange.
+- Bounded per-agent fact memory, distinct starter facts for founders, and bidirectional knowledge exchange.
+- Completed research discoveries are recorded in the knowledge of participating researchers, then can spread through nearby social exchanges.
+- NPCs periodically exchange known facts with nearby living agents.
 - Player work participation copies a nearby worker's activity state.
 - AI scheduling skips player-controlled agents so autonomous planning does not overwrite direct player control.
 - First-person camera mode disables planetary orbit controls; V returns to observer camera controls.
 
 ## Important limits
-- The dialogue system is deterministic and fact-grounded, not an LLM or open-ended natural-language conversation.
+- The dialogue system is deterministic and fact-grounded, not an LLM or open-ended natural-language conversation; NPC-to-NPC exchange currently transfers facts rather than generating audible or fully animated dialogue.
 - Knowledge items are simple strings; no scientific evidence graph, source citations, uncertainty model or peer-review system yet.
 - Work participation currently joins an activity state; detailed first-person tools, hand animations, object manipulation, crafting and shared work progress remain future phases.
 - Hands are primitive placeholders, not realistic arms/hands. The player body is intentionally hidden in first person.
