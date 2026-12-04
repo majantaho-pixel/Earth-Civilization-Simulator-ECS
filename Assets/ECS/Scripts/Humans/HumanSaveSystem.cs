@@ -169,6 +169,8 @@ namespace ECS.Humans
                 if (data.formatVersion < 5) MigrateLegacySurfaceCoordinates(data);
                 simulation.Clock.RestoreState(data.elapsedGameSeconds, data.speedMultiplier);
                 population.RestorePopulation(data.humans, data.resources, data.worldResources, data.settlement, data.technology, data.market);
+                FirstPersonPlayerController playerController = FindFirstObjectByType<FirstPersonPlayerController>();
+                if (playerController != null) playerController.RefreshPlayerAgent();
                 SetExtendedState(data.extendedWorld);
                 if (familySystem != null)
                     familySystem.ResetTimeBaseline(simulation.Clock.ElapsedGameSeconds);
