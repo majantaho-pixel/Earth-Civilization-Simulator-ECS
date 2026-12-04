@@ -10,6 +10,7 @@ namespace ECS.Humans
         [SerializeField] private FirstPersonPlayerController player;
         [SerializeField] private AdvancedWorldSimulationSystem advancedWorld;
         private string renameInput = string.Empty;
+        private Vector2 scrollPosition;
 
         private void Start()
         {
@@ -51,6 +52,7 @@ namespace ECS.Humans
         {
             if (controls == null || population == null || (player != null && player.IsFirstPerson)) return;
             GUILayout.BeginArea(panelRect, GUI.skin.box);
+            scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.Width(280f), GUILayout.Height(550f));
             GUILayout.Label("EARTH CIVILIZATION SIMULATOR");
             GUILayout.Label("Mode: " + controls.Mode);
             GUILayout.Label("Population: " + population.Humans.Count);
@@ -130,6 +132,7 @@ namespace ECS.Humans
             }
             if (controls.Mode == WorldControlMode.HumanMode)
                 GUILayout.Label("Tap the planet surface to move the selected human.");
+            GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
     }
