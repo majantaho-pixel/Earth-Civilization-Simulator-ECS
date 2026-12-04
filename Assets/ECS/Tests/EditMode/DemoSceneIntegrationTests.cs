@@ -45,6 +45,7 @@ namespace ECS.Tests
 
             var hudSerialized = new SerializedObject(hud);
             Assert.AreSame(advancedWorld, hudSerialized.FindProperty("advancedWorld").objectReferenceValue);
+            Assert.AreSame(saves, hudSerialized.FindProperty("saveSystem").objectReferenceValue);
 
             var populationSerialized = new SerializedObject(population);
             Assert.AreSame(social, populationSerialized.FindProperty("socialCognition").objectReferenceValue);
