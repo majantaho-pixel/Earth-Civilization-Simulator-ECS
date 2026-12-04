@@ -1,0 +1,14 @@
+{
+  "name": "ECS.Humans",
+  "rootNamespace": "ECS.Humans",
+  "references": ["ECS.Core"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
