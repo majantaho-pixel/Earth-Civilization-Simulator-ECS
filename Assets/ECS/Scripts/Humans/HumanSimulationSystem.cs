@@ -201,7 +201,7 @@ namespace ECS.Humans
                     for (int i = 0; i < humans.Count; i++)
                     {
                         HumanAgent researcher = humans[i];
-                        if (researcher == null) continue;
+                        if (researcher == null || researcher.currentActivity != HumanActivity.Research) continue;
                         if (researcher.knownFacts == null) researcher.knownFacts = new List<string>();
                         if (!researcher.knownFacts.Contains(discovery)) researcher.knownFacts.Add(discovery);
                     }
