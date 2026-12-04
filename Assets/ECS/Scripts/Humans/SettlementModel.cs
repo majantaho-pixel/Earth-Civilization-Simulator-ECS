@@ -115,8 +115,8 @@ namespace ECS.Humans
                 throw new ArgumentOutOfRangeException(nameof(gameHours));
             if (resources == null) throw new ArgumentNullException(nameof(resources));
 
-            float capacity = resources.foodCapacity + StorageCapacityBonus;
-            resources.food = Mathf.Clamp(resources.food + FoodProductionPerGameHour * gameHours, 0f, capacity);
+            resources.foodCapacity = 100f + StorageCapacityBonus;
+            resources.food = Mathf.Clamp(resources.food + FoodProductionPerGameHour * gameHours, 0f, resources.foodCapacity);
         }
 
         private static void GetRecipe(SettlementBuildingKind kind, out float wood, out float work)
