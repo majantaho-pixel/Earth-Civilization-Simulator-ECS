@@ -38,6 +38,7 @@ namespace ECS.Humans
         public TechnologyProgression Technology => technology;
         public MarketEconomy Market => market;
         public Vector3 SurfaceOrigin => GetSurfaceOrigin();
+        public double SimulationDay => simulation != null && simulation.Clock != null ? simulation.Clock.ElapsedGameSeconds / 86400d : 0d;
 
         public void RestorePopulation(List<HumanAgent> restoredHumans, HumanResourcePool restoredResources, WorldResourceField restoredWorldResources = null, SettlementModel restoredSettlement = null, TechnologyProgression restoredTechnology = null, MarketEconomy restoredMarket = null)
         {
@@ -53,6 +54,7 @@ namespace ECS.Humans
                     if (restored.needs == null) restored.needs = new HumanNeeds();
                     if (restored.knownFacts == null) restored.knownFacts = new List<string>();
                     if (restored.personality == null) restored.personality = new HumanPersonality();
+                    SocialCognitionSystem.EnsureState(restored);
                     humans.Add(restored);
                 }
             }
@@ -107,6 +109,7 @@ namespace ECS.Humans
             {
                 humans.Add(HumanAgent.CreateFounder(maleFounderName, BiologicalSex.Male, surfaceOrigin, 1001));
                 humans.Add(HumanAgent.CreateFounder(femaleFounderName, BiologicalSex.Female, surfaceOrigin, 2002));
+                for (int i = 0; i < humans.Count; i++) SocialCognitionSystem.EnsureState(humans[i]);
             }
 
             if (worldResources == null) worldResources = WorldResourceField.CreateStarterField(surfaceOrigin);
