@@ -72,7 +72,7 @@ def validate_csharp_delimiters(path):
     while i < len(source):
         ch = source[i]
         nxt = source[i + 1] if i + 1 < len(source) else ""
-        if ch == "\\n":
+        if ch == "\n":
             line += 1
             if state == "line_comment":
                 state = "code"
@@ -92,7 +92,7 @@ def validate_csharp_delimiters(path):
                 i += 1
             continue
         if state in ("string", "char"):
-            if ch == "\\\\":
+            if ch == "\\":
                 i += 2
                 continue
             if (state == "string" and ch == '"') or (state == "char" and ch == "'"):
