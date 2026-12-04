@@ -5,9 +5,9 @@ This increment adds reusable source foundations for several previously unchecked
 ## Added
 
 - `EarthGeographyData`: offline, approximate continent silhouettes and major river centre-lines; `PlanetMeshGenerator` can use this mask by default.
-- `SphericalPathfinder`: A* over caller-supplied traversable spherical surface samples, with great-circle edge costs. A production terrain sampler, streamed navigation graph and agent integration are still required.
+- `SphericalPathfinder`: A* over caller-supplied traversable spherical surface samples, with great-circle edge costs. The active resource-seeking movement prototype also now uses a great-circle arc between surface points, but this is not yet integrated with terrain-aware A*. A production terrain sampler, streamed navigation graph and agent integration are still required.
 - `BuildingPlacementValidator`: rejects water, excessive slope, spacing conflicts and positions outside a settlement build radius. Production prefabs, placement UI and logistics remain outstanding.
-- `ProductionInventory` and `ProductionRecipe`: input/output batch conversion, worker-hour limits, wages and a basic treasury tax return. Merchant agents, market routing, transport and multi-settlement balancing remain outstanding.
+- `ProductionInventory` and `ProductionRecipe`: input/output batch conversion, worker-hour limits, wages and a basic treasury tax return. Recipe validation now rejects invalid/negative inputs, aggregates duplicate ingredients, and preflights inventory/treasury mutations before committing. Regression tests cover negative and duplicate ingredients. Merchant agents, market routing, transport and multi-settlement balancing remain outstanding.
 - `GovernanceState`, `NationState` and `DiplomaticRecord`: persistent model primitives for nations and relations. No autonomous state formation, diplomacy AI, military simulation or warfare is implemented here.
 - `EcosystemState` and `WildlifeSpecies`: bounded population growth using carrying capacity, habitat, food, pollution and harvest pressure. Food webs, migration, disease, climate simulation and actual wildlife agents remain outstanding.
 - `KnowledgeDiffusion`: proximity-based transfer of explicit known facts. This is not a semantic knowledge graph and does not establish truth or provenance.
