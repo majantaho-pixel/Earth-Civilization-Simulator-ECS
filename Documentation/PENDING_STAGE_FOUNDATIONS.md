@@ -13,7 +13,8 @@ This increment adds reusable source foundations for several previously unchecked
 - `KnowledgeDiffusion`: proximity-based transfer of explicit known facts. This is not a semantic knowledge graph and does not establish truth or provenance.
 - `GodModeWorldEdits`: bounded parameters for sea level, climate, vegetation and resource multipliers. A production editor UI and terrain remeshing integration remain outstanding.
 - `ExtendedWorldState`: versioned JSON model for nations, diplomacy, wildlife and world-edit parameters. It is now persisted by `HumanSaveSystem` in save format 7; complete-world persistence remains pending because environment, detailed terrain, weather, transport, military units and other world systems are not yet represented.
-- EditMode test source for the new foundations.
+- Heritable stature, strength, resilience and fertility traits with bounded mutation and generation tracking for newborns; ancestry references already persist through the human save object.
+- EditMode test source for the new foundations, including inheritance and generation progression.
 
 ## Important limitations
 
