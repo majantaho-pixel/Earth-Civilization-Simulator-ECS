@@ -14,7 +14,7 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 4 initial human identity/needs model and utility-AI scoring prototype
 - [x] Phase 5 abstract survival action execution and finite starter resource pool
 - [x] Phase 6 basic pair formation, pregnancy timer and child registration prototype
-- [x] Phase 7 partial local JSON save/load for clock, population, family state and camp resources
+- [x] Phase 7 versioned local JSON save/load for clock, population, family, resource nodes, settlement and technology; backup recovery
 - [x] Phase 8 evidence-gated technology progression, autonomous researcher assignment, material gathering and version 4 save integration
 - [x] Phase 9 finite spatial resource nodes, direct agent movement, harvesting and version 2 save integration
 - [x] Phase 10 settlement model, autonomous shelter/farm/storehouse priorities, worker-driven construction, material gathering, shelter capacity and farm food production
@@ -40,7 +40,7 @@ A checked item above means source files have been added, not that a Unity build 
 - `Assets/ECS/Scripts/Core` — clock, settings and simulation driver
 - `Assets/ECS/Scripts/Planet` — planet mesh and biome foundation
 - `Assets/ECS/Scripts/Camera` — planetary navigation
-- `Assets/ECS/Scripts/Humans` — human data, utility-AI planner, action execution, family prototype, local persistence, spatial resource gathering, settlement construction and initial technology progression
+- `Assets/ECS/Scripts/Humans` — human AI/actions, family prototype, spatial gathering, settlement construction, autonomous research, visual presenters, control modes and local persistence
 - `Assets/ECS/Tests/EditMode` — clock unit tests
 - `Documentation` — requirements, phase setup and acceptance criteria
 
@@ -49,7 +49,7 @@ A checked item above means source files have been added, not that a Unity build 
 1. Install a Unity 6 LTS editor through Unity Hub.
 2. Create a **3D (URP)** project named `EarthCivilizationSimulator`.
 3. Copy this repository's `Assets/ECS` folder into that project.
-4. Reopen Unity and allow package import and script compilation to finish.
+4. In Project Settings → Player → Other Settings, set Active Input Handling to Both or Input Manager (Old), then reopen Unity and allow package import and script compilation to finish.
 5. Run **Tools → ECS → Create Demo Scene** in the Unity Editor.
 6. Open `Assets/ECS/Scenes/ECS_Demo.unity` and press Play.
 7. Run the EditMode tests through **Window → General → Test Runner**.
