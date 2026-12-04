@@ -55,7 +55,7 @@ namespace ECS.Humans
         public float pregnancyDaysRemaining;
         public float daysSinceLastBirth = 365f;
         public HumanNeeds needs = new HumanNeeds();
-        public HumanPersonality personality = new HumanPersonality();
+        public HumanPersonality personality = new HumanPersonality();\n        public HumanGenetics genetics = new HumanGenetics();
 
         public HumanLifeStage LifeStage
         {
