@@ -7,7 +7,7 @@
 - Added camera focus on the selected human.
 - Added simulation pause/resume and speed multipliers.
 - God Mode can rename or spawn settlers, grant stored resources and reset the selected human's basic needs.
-- Human Mode accepts a tap/click on the planet surface as a movement destination for the selected human; manual movement is interrupted when hunger or thirst becomes critical.
+- Human Mode accepts a tap/click on the planet surface as a movement destination for the selected human; manual movement follows a spherical interpolation path and is interrupted when hunger or thirst becomes critical.
 - Added a compact runtime HUD exposing mode, population, civilization era, selected human, pause/speed, selection and focus controls, plus God Mode actions.
 - Wired the control system and HUD into the Editor demo-scene bootstrapper.
 
