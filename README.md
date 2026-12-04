@@ -24,7 +24,7 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 14 Observer, God Mode and Human Mode command layer, selected-human focus, speed controls and prototype HUD
 - [x] Phase 15 settlement market foundation: food/water/wood inventories, treasury, scarcity pricing, atomic buy/sell trades, bounded transaction history and save format v6
 - [x] Phase 16 first-person player identity, spherical walking/jump prototype, surface teleport, proximity dialogue, player work participation and autonomous nearby knowledge exchange foundation
-- [x] Phase 17 social-cognition foundation: persistent trust/familiarity/respect relationships, bounded social memories, social goals, state-grounded dialogue and cooperation/knowledge-exchange updates
+- [x] Phase 17 social-cognition foundation: persistent trust/familiarity/respect relationships, bounded social memories, social goals, state-grounded dialogue, cooperation/knowledge-exchange updates and shared research-collaboration memories
 - [x] Unity Editor demo-scene bootstrapper for the implemented systems
 - [ ] Unity editor compilation and test execution (including newly authored technology, settlement, biome, planet-mesh, resource-origin and control-mode tests)
 - [ ] Earth-authentic geographic data, recognizable continent outlines, rivers, terrain streaming and advanced materials
