@@ -10,8 +10,8 @@ namespace ECS.Planet
         [SerializeField] private PlanetSettings settings;
         [SerializeField] private bool generateOnAwake = true;
         [SerializeField, Range(0f, 1f)] private float seaLevel = 0.49f;
-        [SerializeField, Range(0.5f, 8f)] private float continentScale = 2.4f;
-        [SerializeField, Range(1f, 20f)] private float detailScale = 8f;
+        [SerializeField, Range(0.25f, 3.3f)] private float continentScale = 1f;
+        [SerializeField, Range(0.5f, 8.3f)] private float detailScale = 3.33f;
         private Mesh generatedMesh;
 
         public float PlanetRadius => settings != null ? settings.Radius : 1000f;
@@ -55,9 +55,9 @@ namespace ECS.Planet
                     Vector3 direction = new Vector3(cosLat * Mathf.Cos(longitude),
                         Mathf.Sin(latitude), cosLat * Mathf.Sin(longitude)).normalized;
 
-                    float continental = SampleNoise(direction, continentScale, seed);
-                    float detail = SampleNoise(direction, detailScale, seed + 17.3f);
-                    float mountain = SampleNoise(direction, detailScale * 2.8f, seed + 71.9f);
+                    float continental = SampleNoise(direction, continentScale * settings.NoiseScale, seed);
+                    float detail = SampleNoise(direction, detailScale * settings.NoiseScale, seed + 17.3f);
+                    float mountain = SampleNoise(direction, detailScale * 2.8f * settings.NoiseScale, seed + 71.9f);
                     float landMask = Mathf.SmoothStep(0f, 1f,
                         Mathf.InverseLerp(seaLevel - 0.045f, seaLevel + 0.045f, continental));
                     float landRelief = (continental - seaLevel) * 2.4f + (detail - 0.5f) * 0.34f;
@@ -68,7 +68,7 @@ namespace ECS.Planet
                     uv[v] = new Vector2(uu, vv);
 
                     float elevation01 = Mathf.Clamp01(0.5f + elevation * 1.8f);
-                    float moisture = SampleNoise(direction, detailScale * 0.72f, seed + 133.7f);
+                    float moisture = SampleNoise(direction, detailScale * 0.72f * settings.NoiseScale, seed + 133.7f);
                     float latitudeFactor = Mathf.Abs(direction.y);
                     float temperature = Mathf.Clamp01(1f - latitudeFactor * 0.88f - Mathf.Max(0f, elevation) * 0.45f);
                     BiomeType biome = elevation01 < 0.49f ? BiomeType.Ocean :
