@@ -1,6 +1,6 @@
 # Earth Civilization Simulator (ECS)
 
-Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and Android.
+Offline-first planetary civilization simulation for Unity 6 LTS, C# and Android, with a URP planet shader and a Built-in render-pipeline fallback.
 
 **The shipping target is a Unity game, not the earlier React/Three.js prototype.**
 
@@ -73,6 +73,7 @@ These are foundations, not finished production systems. In particular, the geogr
 - Every push and pull request runs the editor-independent project validator: [Project validation workflow](.github/workflows/project-validation.yml).
 - The Unity EditMode workflow is configured for Unity 6.0.23f1: [Unity EditMode workflow](.github/workflows/unity-editmode-tests.yml).
 - A manual ARM64 APK pipeline is provided: [Android APK workflow](.github/workflows/android-apk.yml). It generates the demo scene, configures Android player settings and builds `Builds/EarthCivilizationSimulator.apk`.
+- The project does not yet commit a URP Pipeline Asset/GraphicsSettings configuration. The planet shader therefore includes a Built-in fallback, and runtime placeholder visuals select a shader compatible with the active pipeline. A fully configured URP quality/render-pipeline profile remains an integration task.
 - Unity's current GameCI Personal-license instructions require a `.ulf` license file created by activating Unity Hub on a computer. The old cloud `.alf` activation action used in an earlier workflow has been discontinued; it has been removed. A Unity account email and password alone do not replace the Personal license file.
 - Once a valid Personal `Unity_lic.ulf` file is available, add its contents as `UNITY_LICENSE`, plus `UNITY_EMAIL` and `UNITY_PASSWORD`, under repository Settings → Secrets and variables → Actions. Never commit license data or credentials. The Android APK workflow now checks these three secrets before launching Unity and reports a direct setup error if any are missing; the unsupported `modules: android` input has been removed. Without a valid license file, the Unity EditMode and Android APK workflows cannot run.
 - After adding secrets, run **Actions → Unity EditMode tests → Run workflow** to compile and execute EditMode tests, or **Actions → Android APK build → Run workflow** to build the APK. Download the generated APK from the workflow's Artifacts section.
