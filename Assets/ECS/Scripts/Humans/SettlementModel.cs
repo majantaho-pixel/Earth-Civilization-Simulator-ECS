@@ -13,6 +13,7 @@ namespace ECS.Humans
         public SettlementBuildingKind kind;
         public int level = 1;
         public float durability = 100f;
+        public Vector3 position;
     }
 
     [Serializable]
@@ -119,12 +120,17 @@ namespace ECS.Humans
             if (activeProject.workRemaining > 0f) return false;
 
             EnsureBuildings();
+            Vector3 buildingPosition;
+            if (!TryFindBuildingPosition(out buildingPosition))
+                return false;
+
             buildings.Add(new SettlementBuilding
             {
                 id = Guid.NewGuid().ToString("N"),
                 kind = activeProject.kind,
                 level = 1,
-                durability = 100f
+                durability = 100f,
+                position = buildingPosition
             });
             activeProject = null;
             return true;
@@ -138,6 +144,40 @@ namespace ECS.Humans
 
             resources.foodCapacity = 100f + StorageCapacityBonus;
             resources.food = Mathf.Clamp(resources.food + FoodProductionPerGameHour * gameHours, 0f, resources.foodCapacity);
+        }
+
+        private bool TryFindBuildingPosition(out Vector3 position)
+        {
+            EnsureBuildings();
+            Vector3 normal = center.sqrMagnitude > 0.001f ? center.normalized : Vector3.up;
+            float radius = Mathf.Max(10f, center.magnitude > 0.001f ? center.magnitude : 1000f);
+            Vector3 tangent = Vector3.Cross(normal, Vector3.right).normalized;
+            if (tangent.sqrMagnitude < 0.01f)
+                tangent = Vector3.Cross(normal, Vector3.forward).normalized;
+
+            var occupied = new List<Vector3>();
+            for (int i = 0; i < buildings.Count; i++)
+                if (buildings[i] != null && buildings[i].position.sqrMagnitude > 0.001f)
+                    occupied.Add(buildings[i].position);
+
+            for (int attempt = 0; attempt < 64; attempt++)
+            {
+                int ring = attempt / 8 + 1;
+                int sector = attempt % 8;
+                float offset = ring * 14f;
+                Vector3 direction = Quaternion.AngleAxis(sector * 45f + ring * 22.5f, normal) * tangent;
+                Vector3 candidate = (normal + direction * (offset / radius)).normalized * radius;
+                PlacementFailure failure = BuildingPlacementValidator.Validate(
+                    candidate, candidate.normalized, occupied, 8f, 30f, 60f, center, false);
+                if (failure == PlacementFailure.None)
+                {
+                    position = candidate;
+                    return true;
+                }
+            }
+
+            position = Vector3.zero;
+            return false;
         }
 
         private void EnsureBuildings()
