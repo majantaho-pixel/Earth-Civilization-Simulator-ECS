@@ -694,8 +694,11 @@ namespace ECS.Humans
         {
             if (simulation != null && simulation.Clock != null)
                 simulation.Clock.Tick -= OnSimulationTick;
-            if (saveSystem != null && state != null)
-                saveSystem.SetExtendedState(state);
+            if (saveSystem != null)
+            {
+                if (saveSystem.ExtendedState != null) state = saveSystem.ExtendedState;
+                if (state != null) saveSystem.SetExtendedState(state);
+            }
         }
     }
 
