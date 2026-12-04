@@ -36,7 +36,7 @@ namespace ECS.Humans
             resources.water = Mathf.Clamp(resources.water + 0.05f * gameHours, 0f, resources.waterCapacity);
         }
 
-        public void Execute(HumanAgent human, HumanResourcePool resources, float gameHours)
+        public void Execute(HumanAgent human, HumanResourcePool resources, float gameHours, bool allowAbstractGather = true)
         {
             if (human == null) throw new ArgumentNullException(nameof(human));
             if (resources == null) throw new ArgumentNullException(nameof(resources));
@@ -64,7 +64,8 @@ namespace ECS.Humans
                     needs.social = Mathf.Max(0f, needs.social - SocialRecoveryPerHour * gameHours);
                     break;
                 case HumanActivity.Gather:
-                    resources.wood += WoodGatherPerHour * gameHours * (0.5f + human.personality.industriousness);
+                    if (allowAbstractGather)
+                        resources.wood += WoodGatherPerHour * gameHours * (0.5f + human.personality.industriousness);
                     break;
             }
 
