@@ -29,24 +29,31 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C# and Android,
 - [x] Unity Editor demo-scene bootstrapper for the implemented systems
 - [ ] Unity editor compilation and test execution (including newly authored technology, settlement, biome, planet-mesh, resource-origin and control-mode tests)
 - [ ] Earth-authentic geographic data, recognizable continent outlines, rivers, terrain streaming and advanced materials
-- [ ] Spherical terrain-aware pathfinding, spatial perception, production character/vegetation/building assets and animations
+- [x] Caller-driven spherical A* pathfinder foundation and great-circle resource-seeking movement
+- [ ] Terrain-sampled pathfinding integration, spatial perception, production character/vegetation/building assets and animations
 - [ ] Multi-generation family systems, genetics, learning, population aggregation and advanced civilization systems
-- [ ] Building placement validation, production 3D building prefabs, jobs, construction tools and settlement logistics
-- [ ] Knowledge diffusion, complete technology tree, research UI and era-specific unlock effects
-- [ ] Autonomous production chains, wages, taxes, merchant agents, transport costs and multi-settlement trade
-- [ ] Government, diplomacy, warfare and wildlife
+- [x] Building placement validation foundation (water, slope, spacing and settlement-radius checks)
+- [ ] Production 3D building prefabs, placement UI, jobs, construction tools and settlement logistics
+- [x] Tick-scheduled proximity knowledge diffusion foundation with spherical-distance checks
+- [ ] Complete technology tree, research UI and era-specific unlock effects
+- [x] Validated recipe-based production inventory foundation with worker-hour, wage and tax accounting
+- [ ] Autonomous production chains, merchant agents, transport costs and multi-settlement trade
+- [x] Bounded wildlife population model scheduled by simulation ticks, plus persistent nation/diplomacy data foundations
+- [ ] Autonomous government formation, diplomacy AI, military/warfare simulation, wildlife agents and food webs
 - [ ] Production first-person character body, realistic animated hands/tools, collision-aware object interaction, crafting and polished accessibility/safe-area UI
 - [ ] Open-ended generative dialogue, semantic/provenance-aware knowledge graphs, contradiction resolution and autonomous collaborative research planning
-- [ ] Advanced God Mode world editing and production UI
-- [ ] Complete-world save coverage (environment, diplomacy, economy and world state), Android profiling, APK/AAB release validation
+- [x] God Mode environmental-edit prototype for sea level, temperature, vegetation and renewable-resource multiplier, with local save persistence
+- [ ] Full terrain sculpting, region editing and production-grade world-edit UI
+- [x] Extended-world save format 7 foundation for nations, diplomacy, wildlife and God Mode parameters
+- [ ] Complete-world save coverage for all simulation subsystems, Android profiling, APK/AAB release validation
 
 A checked item above means source files have been added, not that a Unity build has been verified. See each phase document for its exact scope and limitations.
 
 ## New pending-stage foundations (not yet accepted as complete)
 
-The latest increment adds approximate offline continent/river reference data, basic inherited human traits and generation tracking, caller-driven spherical A* pathfinding, building placement validation, recipe-based production with basic wages/tax accounting, nation/diplomacy data models, a bounded wildlife population model, proximity knowledge diffusion, God Mode world-edit parameters, and a separate versioned extended-world JSON model. EditMode tests have been authored for these additions.
+The latest increment adds approximate offline continent/river reference data, basic inherited human traits and generation tracking, caller-driven spherical A* pathfinding, building placement validation, recipe-based production with basic wages/tax accounting, nation/diplomacy data models, a bounded wildlife population model, proximity knowledge diffusion, God Mode world-edit parameters, and a separate versioned extended-world JSON model. The demo scene now schedules wildlife and knowledge diffusion from simulation ticks; God Mode environment controls update the generated planet and resource regeneration; extended-world data is normalized and saved in format 7. EditMode tests have been authored for these additions.
 
-These are foundations, not finished production systems. In particular, the geographic outlines are coarse approximations; pathfinding is not yet wired into NPC movement; the new systems are not yet scheduled by the main simulation driver; basic inherited traits are persisted as part of each human record, and the extended-world state is now included in save format 7, but the full environment and all future simulation subsystems are not yet persisted. The corresponding unchecked delivery items below therefore remain unchecked. See [pending-stage foundations and acceptance gates](Documentation/PENDING_STAGE_FOUNDATIONS.md).
+These are foundations, not finished production systems. In particular, the geographic outlines are coarse approximations; spherical A* still needs terrain-sampled waypoint generation and NPC movement integration; building placement is validation-only without production prefabs or logistics; governance remains data-only; wildlife remains a population model without agents or food webs; and the God Mode editor changes broad planet-generation parameters rather than sculpting individual terrain tiles. Basic inherited traits are persisted as part of each human record, and the extended-world state is included in save format 7, but the full environment and all future simulation subsystems are not yet persisted. The corresponding unchecked delivery items below therefore remain unchecked. See [pending-stage foundations and acceptance gates](Documentation/PENDING_STAGE_FOUNDATIONS.md).
 
 ## Repository layout
 
