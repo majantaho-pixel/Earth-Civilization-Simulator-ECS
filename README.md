@@ -1,41 +1,69 @@
 # Earth Civilization Simulator (ECS)
 
-Modular, offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and Android.
+Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and Android.
 
-**This repository is intended to become the Unity game source project, not the earlier React/Three.js web prototype.**
+**The shipping target is a Unity game, not the earlier React/Three.js prototype.**
 
-## Status
-- [x] Master design requirements captured
-- [x] Phase 1 foundation architecture and simulation clock
-- [ ] Unity editor project generation and URP scene validation
-- [ ] Phase 2 planetary world and camera
-- [ ] Phase 3 terrain and biome systems
-- [ ] Phase 4 human entities and autonomous AI
-- [ ] Phases 5–14: population, settlements, economy, civilization, modes, nature, saves and Android optimization
+## Current implementation status
 
-## Layout
-Assets/ECS/Scripts contains Core, Planet, Environment, Humans, Population, Civilization, Economy, GameModes, Camera, UI and SaveSystem modules. Documentation contains phase design and setup instructions.
+- [x] Master requirements and 14-phase roadmap documented
+- [x] Phase 1 core clock, settings and Unity driver
+- [x] EditMode unit tests authored for clock invariants
+- [x] Phase 2 procedural spherical mesh and planetary orbit/pan/zoom camera
+- [x] Phase 3 biome vocabulary and first-pass deterministic classifier
+- [x] Phase 4 initial human identity/needs model and utility-AI scoring prototype
+- [ ] Unity editor compilation and test execution
+- [ ] Earth-authentic land/ocean geography, rivers, terrain streaming and materials
+- [ ] Human movement, perception, action execution, animations and resource interaction
+- [ ] Births, families, learning, population aggregation and civilization systems
+- [ ] Economy, technology, government, God Mode, Human Mode and wildlife
+- [ ] Save/load, Android profiling, APK/AAB release validation
 
-## Phase 1 setup
+A checked item above means source files have been added, not that a Unity build has been verified. See each phase document for its exact scope and limitations.
+
+## Repository layout
+
+- `Assets/ECS/Scripts/Core` — clock, settings and simulation driver
+- `Assets/ECS/Scripts/Planet` — planet mesh and biome foundation
+- `Assets/ECS/Scripts/Camera` — planetary navigation
+- `Assets/ECS/Scripts/Humans` — human data and utility-AI prototype
+- `Assets/ECS/Tests/EditMode` — clock unit tests
+- `Documentation` — requirements, phase setup and acceptance criteria
+
+## Unity setup
+
 1. Install a Unity 6 LTS editor through Unity Hub.
-2. Create a 3D (URP) project named EarthCivilizationSimulator.
-3. Close Unity and copy this repository's Assets/ECS folder into that project.
-4. Reopen Unity and allow scripts to compile.
-5. Create an ECS Simulation Settings asset using Create → ECS → Simulation Settings.
-6. Create an empty GameObject named ECS Simulation Root, attach SimulationDriver and assign the settings asset.
-7. Enter Play Mode and check the Console for simulation calendar ticks.
+2. Create a **3D (URP)** project named `EarthCivilizationSimulator`.
+3. Close Unity, then copy this repository's `Assets/ECS` folder into that project.
+4. Reopen Unity and allow package import and script compilation to finish.
+5. Create a Simulation Settings asset: **Create → ECS → Simulation Settings**.
+6. Create an empty GameObject named `ECS Simulation Root`, attach `SimulationDriver`, and assign the settings asset.
+7. Create a Planet Settings asset: **Create → ECS → Planet Settings**.
+8. Create a Planet GameObject with MeshFilter, MeshRenderer, MeshCollider and `PlanetMeshGenerator`; assign the settings asset and a URP-compatible material.
+9. Add `PlanetaryCameraController` to the scene camera.
+10. Add `HumanSimulationSystem` to the simulation root and assign the SimulationDriver.
+11. Run the EditMode tests through **Window → General → Test Runner**.
 
-The exact Unity editor patch version should be selected and recorded when the project is created; this repository does not guess a patch version.
+Exact Unity editor patch and package versions must be recorded from the installed editor rather than guessed.
 
-## Time rule
-At 1x, one real-world day advances exactly one in-game year (365 in-game days). The clock uses a fixed simulation-step accumulator; render frame rate does not define simulation time.
+## Time calibration
+
+At 1×, one real-world day advances exactly one in-game year of 365 days. The clock uses a fixed simulation-step accumulator; render frame rate does not define simulation time. The current calendar is a gameplay calendar (365-day year, 12 months with a 5-day final month).
 
 ## Engineering rules
+
 - Simulation logic stays separate from rendering and UI.
 - Core gameplay must not require network access.
 - Do not update every NPC on every rendered frame.
 - Population conversions must conserve identities and population totals.
 - Never describe unimplemented systems as complete.
 - Each phase requires integration instructions and reproducible tests.
+- Unity compilation, test execution and Android profiling must be performed in the actual Unity editor/device environment.
 
-See Documentation/PHASE_1_FOUNDATION.md.
+## Project documents
+
+- [Master requirements and roadmap](Documentation/MASTER_REQUIREMENTS_AND_ROADMAP.md)
+- [Phase 1 — Foundation](Documentation/PHASE_1_FOUNDATION.md)
+- [Phase 2 — Planet and camera](Documentation/PHASE_2_PLANET_AND_CAMERA.md)
+- [Phase 3 — Biomes](Documentation/PHASE_3_BIOMES.md)
+- [Phase 4 — Human AI foundation](Documentation/PHASE_4_HUMAN_AI_FOUNDATION.md)
