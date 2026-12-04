@@ -6,7 +6,7 @@
 - Added Shelter, Storehouse, Farm and Workshop building definitions with material and labour recipes.
 - Construction requires at least two settlers, sufficient wood and no other active construction project.
 - The live human tick automatically prioritizes the first Shelter, then a Farm once population reaches four, then a Storehouse at six; the project is commissioned only when its wood cost is available.
-- When the first Shelter is missing and wood stock is insufficient, settlers are directed to gather from the starter woodland resource node.
+- Settlers automatically gather the wood required for the next recommended building, using the starter woodland node when stock is insufficient.
 - The live human tick assigns eligible, adequately fed/rested settlers to the active construction project; labour is accumulated from simulation time.
 - Settlement state is persisted in save format version 3, while versions 1 and 2 remain loadable.
 - Wood is deducted when construction is commissioned; worker-hours advance the project.
