@@ -190,7 +190,9 @@ namespace ECS.Humans
                     else
                     {
                         moveTouchPosition = touch.position;
-                        Vector2 displacement = (moveTouchPosition - moveTouchOrigin) / Mathf.Max(1f, joystickRadius);
+                        float inputRadius = joystickRadius *
+                            Mathf.Clamp(Screen.dpi > 0f ? Screen.dpi / 160f : 1f, 0.8f, 1.5f);
+                        Vector2 displacement = (moveTouchPosition - moveTouchOrigin) / Mathf.Max(1f, inputRadius);
                         mobileMove = Vector2.ClampMagnitude(displacement, 1f);
                         if (mobileMove.magnitude < joystickDeadZone) mobileMove = Vector2.zero;
                         else mobileMove = mobileMove.normalized *
