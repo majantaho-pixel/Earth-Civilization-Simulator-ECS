@@ -34,6 +34,7 @@ namespace ECS.Humans
         public WorldResourceField WorldResources => worldResources;
         public SettlementModel Settlement => settlement;
         public TechnologyProgression Technology => technology;
+        public Vector3 SurfaceOrigin => GetSurfaceOrigin();
 
         public void RestorePopulation(List<HumanAgent> restoredHumans, HumanResourcePool restoredResources, WorldResourceField restoredWorldResources = null, SettlementModel restoredSettlement = null, TechnologyProgression restoredTechnology = null)
         {
