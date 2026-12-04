@@ -9,11 +9,12 @@ namespace ECS.Humans
     [Serializable]
     public sealed class HumanWorldSaveData
     {
-        public int formatVersion = 1;
+        public int formatVersion = 2;
         public double elapsedGameSeconds;
         public float speedMultiplier = 1f;
         public List<HumanAgent> humans = new List<HumanAgent>();
         public HumanResourcePool resources = new HumanResourcePool();
+        public WorldResourceField worldResources;
     }
 
     /// <summary>
@@ -69,8 +70,10 @@ namespace ECS.Humans
                 {
                     elapsedGameSeconds = simulation.Clock.ElapsedGameSeconds,
                     speedMultiplier = simulation.Clock.SpeedMultiplier,
+                    formatVersion = 2,
                     humans = new List<HumanAgent>(population.Humans),
-                    resources = population.Resources
+                    resources = population.Resources,
+                    worldResources = population.WorldResources
                 };
 
                 string json = JsonUtility.ToJson(data, true);
@@ -102,11 +105,11 @@ namespace ECS.Humans
             {
                 string json = File.ReadAllText(SavePath);
                 HumanWorldSaveData data = JsonUtility.FromJson<HumanWorldSaveData>(json);
-                if (data == null || data.formatVersion != 1)
+                if (data == null || (data.formatVersion != 1 && data.formatVersion != 2))
                     throw new InvalidDataException("Unsupported or empty save format.");
 
                 simulation.Clock.RestoreState(data.elapsedGameSeconds, data.speedMultiplier);
-                population.RestorePopulation(data.humans, data.resources);
+                population.RestorePopulation(data.humans, data.resources, data.worldResources);
                 if (familySystem != null)
                     familySystem.ResetTimeBaseline(simulation.Clock.ElapsedGameSeconds);
 
