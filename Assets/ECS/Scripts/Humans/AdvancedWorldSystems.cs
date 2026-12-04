@@ -537,6 +537,7 @@ namespace ECS.Humans
             {
                 state = latestState;
                 NormalizeState();
+                EnsureStarterWildlife();
                 previousGameSeconds = elapsedGameSeconds;
                 knowledgeAccumulatorSeconds = 0d;
                 ApplyPlanetParameters();
