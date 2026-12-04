@@ -54,6 +54,20 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void RecommendedSettlementStartsWithShelterThenFarm()
+        {
+            var settlement = new SettlementModel();
+            var stock = new HumanResourcePool { wood = 100f };
+            string reason;
+            Assert.IsTrue(settlement.TryStartRecommendedProject(2, stock, out reason));
+            Assert.AreEqual(SettlementBuildingKind.Shelter, settlement.activeProject.kind);
+            settlement.AdvanceConstruction(8f, 1);
+            Assert.AreEqual(1, settlement.BuildingCount(SettlementBuildingKind.Shelter));
+            Assert.IsTrue(settlement.TryStartRecommendedProject(4, stock, out reason));
+            Assert.AreEqual(SettlementBuildingKind.Farm, settlement.activeProject.kind);
+        }
+
+        [Test]
         public void InvalidConstructionTimeIsRejected()
         {
             var settlement = new SettlementModel();
