@@ -18,6 +18,16 @@ Earth Civilization Simulator is an offline-first, persistent, autonomous Earth-l
 - Individual simulation is used near the player and for important people; distant population can be aggregated only after safe identity-preserving conversion is designed.
 - English names and terminology are used in source code and UI.
 
+## Finalized autonomy and access rules
+
+- Civilization Overview is permanently free and is the default generated demo mode.
+- Character Exploration is voluntary and optional. It never pauses, slows or changes the civilization clock.
+- The player is an ordinary resident/participant, not an automatic authority over the civilization.
+- Exploration access starts with 5 minutes of free time per 24-hour daily reset. Verified optional rewarded completions add 3, 3 and 4 minutes respectively, capped at three completions per reset.
+- Only active first-person play consumes exploration time. Pause, background/focus loss, time-scale pause and loading-screen state suspend the timer. Daily free and rewarded balances are separate; unused rewarded time persists.
+- Advertising is optional. The overview and all core simulation systems remain usable without ads. A provider-verified AdMob adapter is a later integration, not a prerequisite for simulation.
+- Offline clock tamper resistance is best-effort only. Strong enforcement would require a trusted backend and must not be claimed from local device-clock checks.
+
 ## Civilization eras
 Primitive, Stone, Agricultural, Bronze, Iron, Medieval, Industrial, Modern, Advanced and Future.
 
