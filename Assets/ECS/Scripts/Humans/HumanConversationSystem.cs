@@ -152,8 +152,16 @@ namespace ECS.Humans
         private void OnGUI()
         {
             if (player == null || !player.IsFirstPerson) return;
-            GUI.Box(new Rect(20, Screen.height - 110, Screen.width - 40, 88), lastConversation);
-            GUI.Label(new Rect(Screen.width * 0.5f - 55, Screen.height * 0.5f + 25, 150, 24), "E Talk  |  F Join work");
+            // Keep dialogue feedback at the top so it never covers the virtual joystick or action buttons.
+            GUIStyle dialogueStyle = new GUIStyle(GUI.skin.box);
+            dialogueStyle.alignment = TextAnchor.MiddleCenter;
+            dialogueStyle.wordWrap = true;
+            dialogueStyle.fontSize = Mathf.Clamp(Screen.width / 70, 11, 16);
+            GUI.Box(new Rect(Screen.width * 0.30f, 12f, Screen.width * 0.68f, 54f),
+                lastConversation, dialogueStyle);
+            if (Application.isEditor)
+                GUI.Label(new Rect(Screen.width * 0.5f - 65f, Screen.height * 0.5f + 25f, 170f, 24f),
+                    "E Talk  |  F Join work");
         }
     }
 }
