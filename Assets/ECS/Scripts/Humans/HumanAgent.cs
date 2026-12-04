@@ -77,6 +77,7 @@ namespace ECS.Humans
                 ageYears = 20f + (float)random.NextDouble() * 10f,
                 worldPosition = position,
                 currentActivity = HumanActivity.Idle,
+                knownFacts = new List<string> { "Clean water is essential for survival.", seed % 2 == 0 ? "Dry wood can be used to make fire." : "Some plants provide edible food." },
                 needs = new HumanNeeds(),
                 personality = new HumanPersonality
                 {
