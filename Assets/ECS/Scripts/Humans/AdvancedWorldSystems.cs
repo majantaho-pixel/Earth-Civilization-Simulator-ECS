@@ -127,32 +127,62 @@ namespace ECS.Humans
         public float Get(string good) { GoodAmount x = Find(good); return x == null ? 0f : x.amount; }
         public void Add(string good, float amount)
         {
-            if (string.IsNullOrWhiteSpace(good) || amount < 0f || float.IsNaN(amount) || float.IsInfinity(amount))
+            if (string.IsNullOrWhiteSpace(good) || !IsFinite(amount) || amount < 0f)
                 throw new ArgumentOutOfRangeException(nameof(amount));
+            if (goods == null) goods = new List<GoodAmount>();
             GoodAmount x = Find(good);
             if (x == null) { x = new GoodAmount { good = good }; goods.Add(x); }
             x.amount += amount;
+            if (!IsFinite(x.amount)) throw new InvalidOperationException("Inventory amount overflowed.");
         }
         public bool TryConsume(string good, float amount)
         {
+            if (string.IsNullOrWhiteSpace(good) || !IsFinite(amount) || amount < 0f) return false;
             GoodAmount x = Find(good);
-            if (x == null || amount < 0f || x.amount + 0.0001f < amount) return false;
-            x.amount = Mathf.Max(0f, x.amount - amount); return true;
+            if (x == null || !IsFinite(x.amount) || x.amount + 0.0001f < amount) return false;
+            x.amount = Mathf.Max(0f, x.amount - amount);
+            return true;
         }
         public bool Run(ProductionRecipe recipe, float workers, float availableHours)
         {
-            if (recipe == null || workers <= 0f || availableHours <= 0f || recipe.workHours <= 0f) return false;
+            if (recipe == null || string.IsNullOrWhiteSpace(recipe.outputGood) ||
+                !IsFinite(workers) || workers <= 0f ||
+                !IsFinite(availableHours) || availableHours <= 0f ||
+                !IsFinite(recipe.workHours) || recipe.workHours <= 0f ||
+                !IsFinite(recipe.outputAmount) || recipe.outputAmount <= 0f ||
+                !IsFinite(wagePerWorkerHour) || !IsFinite(taxRate) || !IsFinite(treasury))
+                return false;
+
+            if (recipe.inputs == null) recipe.inputs = new List<GoodAmount>();
             float batches = Mathf.Min(workers * availableHours / recipe.workHours, 100000f);
+            if (!IsFinite(batches) || batches <= 0f) return false;
+
+            // Validate every ingredient before changing inventory, so a malformed recipe
+            // cannot create goods, increase stock with negative inputs, or partially consume.
             for (int i = 0; i < recipe.inputs.Count; i++)
-                batches = Mathf.Min(batches, Get(recipe.inputs[i].good) / Mathf.Max(0.0001f, recipe.inputs[i].amount));
-            if (batches <= 0f) return false;
-            for (int i = 0; i < recipe.inputs.Count; i++)
-                TryConsume(recipe.inputs[i].good, recipe.inputs[i].amount * batches);
-            Add(recipe.outputGood, recipe.outputAmount * batches);
+            {
+                GoodAmount input = recipe.inputs[i];
+                if (input == null || string.IsNullOrWhiteSpace(input.good) ||
+                    !IsFinite(input.amount) || input.amount <= 0f) return false;
+                batches = Mathf.Min(batches, Get(input.good) / input.amount);
+            }
+            if (!IsFinite(batches) || batches <= 0f) return false;
+
+            float output = recipe.outputAmount * batches;
             float wages = workers * availableHours * Mathf.Max(0f, wagePerWorkerHour);
-            treasury -= wages;
-            treasury += wages * Mathf.Clamp01(taxRate);
+            if (!IsFinite(output) || output <= 0f || !IsFinite(wages)) return false;
+
+            for (int i = 0; i < recipe.inputs.Count; i++)
+                if (!TryConsume(recipe.inputs[i].good, recipe.inputs[i].amount * batches))
+                    return false;
+
+            Add(recipe.outputGood, output);
+            treasury -= wages * (1f - Mathf.Clamp01(taxRate));
             return true;
+        }
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
         private GoodAmount Find(string good)
         {
