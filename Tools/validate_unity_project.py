@@ -160,6 +160,9 @@ else:
     test_text = test_workflow.read_text(encoding="utf-8")
     if "game-ci/unity-test-runner@v4" not in test_text or "testMode: EditMode" not in test_text:
         fail("Unity EditMode workflow is missing its test runner or EditMode configuration")
+    for secret_name in ("UNITY_LICENSE", "UNITY_EMAIL", "UNITY_PASSWORD"):
+        if secret_name not in test_text:
+            fail(f"Unity EditMode workflow does not preflight {secret_name}")
 
 activation_workflow = ROOT / ".github" / "workflows" / "unity-activation-file.yml"
 if activation_workflow.exists():
