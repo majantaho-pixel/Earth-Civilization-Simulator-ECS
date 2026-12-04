@@ -145,13 +145,6 @@ namespace ECS.Humans
             return Mathf.Clamp01(midpoint + mutation);
         }
 
-        private static float Inherit(float mother, float father, System.Random random)
-        {
-            float midpoint = (mother + father) * 0.5f;
-            float mutation = ((float)random.NextDouble() - 0.5f) * 0.08f;
-            return Mathf.Clamp01(midpoint + mutation);
-        }
-
         private static int StableHash(string value)
         {
             unchecked
