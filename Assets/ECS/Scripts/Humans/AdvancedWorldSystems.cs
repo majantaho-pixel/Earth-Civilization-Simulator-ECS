@@ -523,6 +523,7 @@ namespace ECS.Humans
 
             state = saveSystem.ExtendedState ?? new ExtendedWorldState();
             NormalizeState();
+            EnsureStarterWildlife();
             ApplyPlanetParameters();
             previousGameSeconds = simulation.Clock.ElapsedGameSeconds;
             simulation.Clock.Tick += OnSimulationTick;
@@ -639,6 +640,41 @@ namespace ECS.Humans
         private static bool IsFinite(float value)
         {
             return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        private void EnsureStarterWildlife()
+        {
+            if (state == null || state.wildlife == null || state.wildlife.Count > 0) return;
+            state.wildlife.Add(new WildlifeSpecies
+            {
+                id = "wildlife_deer",
+                name = "Deer",
+                population = 55f,
+                carryingCapacity = 100f,
+                growthRate = 0.012f,
+                foodAvailability = 0.82f,
+                habitatQuality = 0.88f
+            });
+            state.wildlife.Add(new WildlifeSpecies
+            {
+                id = "wildlife_rabbit",
+                name = "Rabbit",
+                population = 120f,
+                carryingCapacity = 220f,
+                growthRate = 0.035f,
+                foodAvailability = 0.92f,
+                habitatQuality = 0.9f
+            });
+            state.wildlife.Add(new WildlifeSpecies
+            {
+                id = "wildlife_fox",
+                name = "Fox",
+                population = 18f,
+                carryingCapacity = 35f,
+                growthRate = 0.014f,
+                foodAvailability = 0.55f,
+                habitatQuality = 0.78f
+            });
         }
 
         private void NormalizeState()
