@@ -40,6 +40,12 @@ namespace ECS.Humans
         public float health = 100f;
         public Vector3 worldPosition;
         public HumanActivity currentActivity;
+        public string partnerId;
+        public string motherId;
+        public string fatherId;
+        public float courtshipProgressDays;
+        public float pregnancyDaysRemaining;
+        public float daysSinceLastBirth = 365f;
         public HumanNeeds needs = new HumanNeeds();
         public HumanPersonality personality = new HumanPersonality();
 
