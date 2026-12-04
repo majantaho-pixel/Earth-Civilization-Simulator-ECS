@@ -12,6 +12,8 @@ The player is a persistent human resident of the simulation, not a detached came
 - Android landscape controls: floating circular joystick on the left; drag/look pad on the right; dedicated TALK, WORK and JUMP buttons.
 - Touch look sensitivity and movement speed have on-screen sliders and are persisted locally. Desktop mouse sensitivity remains separately configured in the component.
 - Movement input uses a short SmoothDamp response to avoid abrupt starts/stops; Android targets 60 FPS as a requested frame rate (not a guaranteed device frame rate).
+- First-person mode hides the observer command panel and disables its tap-to-move handler, preventing the world HUD from covering or misreading joystick input. Dialogue feedback is positioned above the movement/action controls.
+- Sensitivity and speed changes are written to PlayerPrefs when the app pauses, quits or the controller is destroyed, not on every slider-drag frame.
 - E: speak with the nearest person in interaction range.
 - F: join the nearby person's current work activity.
 
