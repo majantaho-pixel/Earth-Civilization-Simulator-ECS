@@ -337,7 +337,9 @@ namespace ECS.Humans
                     HumanAgent a = people[i], b = people[j];
                     if (a == null || b == null) continue;
                     float meanRadius = (a.worldPosition.magnitude + b.worldPosition.magnitude) * 0.5f;
-                    float separation = meanRadius > 0.01f
+                    bool bothOnSphere = a.worldPosition.sqrMagnitude > 0.001f &&
+                        b.worldPosition.sqrMagnitude > 0.001f;
+                    float separation = bothOnSphere
                         ? SphericalPathfinder.ArcDistance(a.worldPosition, b.worldPosition, meanRadius)
                         : Vector3.Distance(a.worldPosition, b.worldPosition);
                     if (separation > radius) continue;
