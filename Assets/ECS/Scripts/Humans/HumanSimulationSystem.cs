@@ -154,8 +154,8 @@ namespace ECS.Humans
         private Vector3 GetSurfaceOrigin()
         {
             PlanetMeshGenerator planet = FindFirstObjectByType<PlanetMeshGenerator>();
-            float radius = planet != null ? planet.PlanetRadius : 1000f;
-            return new Vector3(0f, radius, 0f);
+            if (planet != null) return planet.GetSurfacePoint(Vector3.up, 0.5f);
+            return new Vector3(0f, 1000.5f, 0f);
         }
 
         private void OnDestroy()
