@@ -162,7 +162,17 @@ namespace ECS.Humans
 
         private void OnDestroy()
         {
+            DestroyVisuals(humanObjects);
+            DestroyVisuals(resourceObjects);
+            DestroyVisuals(buildingObjects);
             if (sharedMaterial != null) Destroy(sharedMaterial);
+        }
+
+        private static void DestroyVisuals(Dictionary<string, GameObject> objects)
+        {
+            foreach (KeyValuePair<string, GameObject> pair in objects)
+                if (pair.Value != null) Destroy(pair.Value);
+            objects.Clear();
         }
     }
 }
