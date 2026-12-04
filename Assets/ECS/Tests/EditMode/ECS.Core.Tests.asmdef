@@ -1,15 +1,26 @@
 {
   "name": "ECS.Core.Tests",
   "rootNamespace": "ECS.Tests",
-  "references": ["ECS.Core", "ECS.Humans", "ECS.Planet"],
-  "includePlatforms": ["Editor"],
+  "references": [
+    "ECS.Core",
+    "ECS.Humans",
+    "ECS.Planet",
+    "ECS.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
   "overrideReferences": false,
   "precompiledReferences": [],
   "autoReferenced": false,
-  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
   "versionDefines": [],
   "noEngineReferences": false,
-  "optionalUnityReferences": ["TestAssemblies"]
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
 }
