@@ -245,15 +245,36 @@ namespace ECS.Humans
             if (GUI.Button(new Rect(right, bottom - (buttonHeight + 8f * scale) * 3f, buttonWidth, buttonHeight), "WORK", actionButtonStyle)
                 && conversations != null) conversations.JoinNearbyWork();
 
-            GUI.Label(new Rect(14f, 12f, 190f, 24f), "MOVE  ◉                 LOOK", hintStyle);
+            GUI.Label(new Rect(14f, 12f, 210f, 24f), "LEFT: MOVE     RIGHT: LOOK", hintStyle);
+            GUI.Label(new Rect(14f, 38f, 112f, 20f), "Look sensitivity", hintStyle);
+            float nextSensitivity = GUI.HorizontalSlider(
+                new Rect(132f, 43f, 130f, 18f), touchLookSensitivity, 0.04f, 0.3f);
+            GUI.Label(new Rect(14f, 62f, 112f, 20f), "Move speed", hintStyle);
+            float nextSpeed = GUI.HorizontalSlider(
+                new Rect(132f, 67f, 130f, 18f), walkSpeed, 1.5f, 9f);
+            if (Mathf.Abs(nextSensitivity - touchLookSensitivity) > 0.001f)
+                SetControlSensitivity(nextSensitivity);
+            if (Mathf.Abs(nextSpeed - walkSpeed) > 0.01f)
+                SetWalkSpeed(nextSpeed);
         }
 
         private void EnsureGuiResources()
         {
             if (circleTexture == null)
             {
-                circleTexture = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-                circleTexture.SetPixel(0, 0, Color.white);
+                const int textureSize = 64;
+                circleTexture = new Texture2D(textureSize, textureSize, TextureFormat.RGBA32, false);
+                circleTexture.wrapMode = TextureWrapMode.Clamp;
+                circleTexture.filterMode = FilterMode.Bilinear;
+                for (int y = 0; y < textureSize; y++)
+                for (int x = 0; x < textureSize; x++)
+                {
+                    float dx = (x + 0.5f) / textureSize * 2f - 1f;
+                    float dy = (y + 0.5f) / textureSize * 2f - 1f;
+                    float distance = Mathf.Sqrt(dx * dx + dy * dy);
+                    float alpha = Mathf.Clamp01((1f - distance) * textureSize * 0.5f);
+                    circleTexture.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+                }
                 circleTexture.Apply();
             }
             if (actionButtonStyle == null)
