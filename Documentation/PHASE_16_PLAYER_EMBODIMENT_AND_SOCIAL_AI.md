@@ -9,6 +9,7 @@ The player is a persistent human resident of the simulation, not a detached came
 - Mouse: look around.
 - Space: jump.
 - T: teleport to the surface point at the centre of the view.
+- On Android touch screens: left-side virtual movement region, right-side look region, and TALK/WORK/JUMP/TELEPORT buttons.
 - E: speak with the nearest person in interaction range.
 - F: join the nearby person's current work activity.
 
@@ -27,9 +28,10 @@ The player is a persistent human resident of the simulation, not a detached came
 - Knowledge items are simple strings; no scientific evidence graph, source citations, uncertainty model or peer-review system yet.
 - Work participation currently joins an activity state; detailed first-person tools, hand animations, object manipulation, crafting and shared work progress remain future phases.
 - Hands are primitive placeholders, not realistic arms/hands. The player body is intentionally hidden in first person.
-- Surface movement is a prototype and does not yet provide collision-aware terrain navigation, slopes, stairs, buildings interiors or vehicles.
+- Surface movement is a prototype and does not yet provide collision-aware terrain navigation, slopes, stairs, building interiors or vehicles.
+- Teleport works to a visible surface point under the screen centre and through the public surface-projection API; a full world-map destination picker and teleport-to-interior system are not yet implemented.
 - Teleport currently targets the visible planet collider, not arbitrary interiors or inaccessible coordinates.
-- Touch UI, virtual joystick, mobile look controls, accessibility remapping and polished interaction UI remain to be built.
+- Touch controls are a basic prototype; configurable virtual joystick, sensitivity settings, accessibility remapping and polished interaction UI remain to be built.
 
 ## Acceptance tests and validation
 Source-level tests are planned for player identity, teleport surface projection, dialogue range and knowledge exchange. Unity compilation, play-mode testing, animation validation, Android touch testing and performance profiling have not been performed.
