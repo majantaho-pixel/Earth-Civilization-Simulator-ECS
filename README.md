@@ -15,11 +15,11 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 5 abstract survival action execution and finite starter resource pool
 - [x] Phase 6 basic pair formation, pregnancy timer and child registration prototype
 - [x] Phase 7 versioned local JSON save/load for clock, population, family, resource nodes, settlement and technology; backup recovery
-- [x] Phase 8 evidence-gated technology progression, autonomous researcher assignment, material gathering and version 4 save integration
+- [x] Phase 8 evidence-gated technology progression, autonomous researcher assignment, material gathering and version 5 save integration
 - [x] Phase 9 finite spatial resource nodes, direct agent movement, harvesting and version 2 save integration
 - [x] Phase 10 settlement model, autonomous shelter/farm/storehouse priorities, worker-driven construction, material gathering, shelter capacity and farm food production
 - [x] Phase 11 initial continent/ocean relief and biome vertex-colour rendering shader
-- [x] Phase 12 autonomous technology research and version 4 civilization save integration
+- [x] Phase 12 autonomous technology research and version 5 civilization save integration
 - [x] Phase 13 surface-aligned founder/resource placement and primitive human/resource/building visual presenters
 - [x] Phase 14 Observer, God Mode and Human Mode command layer, selected-human focus, speed controls and prototype HUD
 - [x] Unity Editor demo-scene bootstrapper for the implemented systems
