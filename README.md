@@ -52,13 +52,21 @@ A checked item above means source files have been added, not that a Unity build 
 
 ## Unity setup
 
-1. Install a Unity 6 LTS editor through Unity Hub.
-2. Create a **3D (URP)** project named `EarthCivilizationSimulator`.
-3. Copy this repository's `Assets/ECS` folder into that project.
-4. In Project Settings → Player → Other Settings, set Active Input Handling to Both or Input Manager (Old), then reopen Unity and allow package import and script compilation to finish.
-5. Run **Tools → ECS → Create Demo Scene** in the Unity Editor.
-6. Open `Assets/ECS/Scenes/ECS_Demo.unity` and press Play.
-7. Run the EditMode tests through **Window → General → Test Runner**.
+1. Install **Unity 6.0.23f1** through Unity Hub (the repository pins this editor version in `ProjectSettings/ProjectVersion.txt`).
+2. Clone or download this repository as a complete Unity project; do not create a separate template project or copy only the Assets folder.
+3. Open the repository root in Unity Hub. Unity will resolve URP 17.0.3 and Unity Test Framework 1.4.5 from `Packages/manifest.json`.
+4. In Project Settings → Player → Other Settings, set Active Input Handling to **Both** or **Input Manager (Old)**, then reopen Unity if prompted.
+5. Wait for package import and script compilation. Resolve any compiler errors before proceeding.
+6. Run **Tools → ECS → Create Demo Scene** in the Unity Editor.
+7. Open `Assets/ECS/Scenes/ECS_Demo.unity` and press Play.
+8. Run EditMode tests through **Window → General → Test Runner**.
+
+### Automated validation
+
+- Every push and pull request runs the editor-independent project validator: [Project validation workflow](.github/workflows/project-validation.yml).
+- The Unity EditMode workflow is configured for Unity 6.0.23f1: [Unity EditMode workflow](.github/workflows/unity-editmode-tests.yml).
+- To enable licensed Unity CI, add repository Actions secrets named `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` (a valid Unity Personal/Pro license activation is required), then run **Actions → Unity EditMode tests → Run workflow**. Never commit license data or credentials.
+- The CI workflow can compile the assemblies and execute EditMode tests only after valid Unity licensing is configured. Android APK/AAB builds and device profiling remain separate release gates.
 
 Exact Unity editor patch and package versions must be recorded from the installed editor rather than guessed.
 
