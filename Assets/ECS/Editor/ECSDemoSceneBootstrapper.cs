@@ -114,6 +114,24 @@ namespace ECS.EditorTools
             hudObject.FindProperty("population").objectReferenceValue = humans;
             hudObject.ApplyModifiedPropertiesWithoutUndo();
 
+            HumanConversationSystem conversations = simulationRoot.AddComponent<HumanConversationSystem>();
+            var conversationObject = new SerializedObject(conversations);
+            conversationObject.FindProperty("population").objectReferenceValue = humans;
+            conversationObject.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject playerObject = new GameObject("Player Avatar");
+            FirstPersonPlayerController player = playerObject.AddComponent<FirstPersonPlayerController>();
+            var playerSerialized = new SerializedObject(player);
+            playerSerialized.FindProperty("playerCamera").objectReferenceValue = camera;
+            playerSerialized.FindProperty("planet").objectReferenceValue = generator;
+            playerSerialized.FindProperty("population").objectReferenceValue = humans;
+            playerSerialized.FindProperty("orbitCamera").objectReferenceValue = camera.GetComponent<PlanetaryCameraController>();
+            playerSerialized.FindProperty("conversations").objectReferenceValue = conversations;
+            playerSerialized.ApplyModifiedPropertiesWithoutUndo();
+            var conversationSerialized = new SerializedObject(conversations);
+            conversationSerialized.FindProperty("player").objectReferenceValue = player;
+            conversationSerialized.ApplyModifiedPropertiesWithoutUndo();
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenesFolder + "/ECS_Demo.unity");
             AssetDatabase.SaveAssets();
