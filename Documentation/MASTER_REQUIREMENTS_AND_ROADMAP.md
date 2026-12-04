@@ -1,0 +1,57 @@
+# ECS Master Requirements and Delivery Roadmap
+
+This document consolidates the supplied requirements. It is the source of truth when later implementation prompts are incomplete.
+
+## Product definition
+Earth Civilization Simulator is an offline-first, persistent, autonomous Earth-like planetary civilization simulation for Android, built in Unity 6 LTS, C#, and URP. The earlier React/Three.js prototype is not the target shipping architecture.
+
+## Fixed design decisions
+- English UI is the default language.
+- Local-only saves and JSON backup/restore; no account, server or mandatory network.
+- Single-player only for initial release.
+- Observer, God Mode and Human Mode share one persistent world state.
+- Planetary, regional and local camera scales.
+- Two founders: one male and one female, with initially primitive knowledge.
+- At 1×, one real-world day equals one 365-day in-game year.
+- Simulation is tick-driven; NPCs must not run decision logic every render frame.
+- Individual simulation is used near the player and for important people; distant population can be aggregated only after safe identity-preserving conversion is designed.
+- English names and terminology are used in source code and UI.
+
+## Civilization eras
+Primitive, Stone, Agricultural, Bronze, Iron, Medieval, Industrial, Modern, Advanced and Future.
+
+Progression is evidence-driven: knowledge, population capability, resources, infrastructure, institutions and research must gate technologies. Era changes must not be arbitrary timers.
+
+## World requirements
+Earth-inspired continents, oceans, islands, mountains, rivers, lakes, forests, deserts, grasslands, climate zones, natural resources and wildlife ecosystems. The player can edit terrain and world parameters in God Mode. World simulation continues when the player observes another region.
+
+## Human requirements
+Unique identity, name, sex, age, health, needs, personality, skills, occupation, inventory, family and social relationships, memory, knowledge and location. Include birth, childhood, adulthood, aging, reproduction, illness, migration and death. AI must use needs, utility scoring, hierarchical action states and world perception. Actions must have preconditions, progress, costs and outcomes.
+
+## Economy and governance
+Regional production, consumption, storage, demand, employment, currency, trade and markets. Later phases add governments, nations, diplomacy, military systems and warfare. These systems must emerge from settlement scale and institutions rather than appearing automatically without prerequisites.
+
+## Visual and performance target
+Realistic, scalable 3D presentation. Low/Medium/High/Ultra presets. Target 30 FPS on supported devices and 60 FPS on capable devices; no guarantee is made before device profiling. Use LOD, object pooling, asynchronous streaming and scheduled simulation. Planet-scale detail must stream by region rather than keeping all high-detail assets active.
+
+## Delivery roadmap
+1. Unity project foundation, assemblies, deterministic clock and test setup.
+2. Planet mesh, planetary camera and cursor-directed focus.
+3. Elevation, sea level, biome, climate, terrain materials and streaming.
+4. Human data, needs, utility AI and action execution.
+5. Population aggregation, family graph, births and migration.
+6. Autonomous settlements, construction and buildings.
+7. Resources, production, inventories, markets and regional economy.
+8. Technology, knowledge diffusion and era progression.
+9. Governments, nations, diplomacy, military and conflict.
+10. God Mode editing and world intervention tools.
+11. Human Mode movement, interaction, crafting and profession development.
+12. Wildlife, food webs, weather, seasons, pollution and natural disasters.
+13. Versioned offline save/load, backups, corruption recovery and migration.
+14. Android profiling, graphics presets, thermal/battery tests and release packaging.
+
+## Acceptance gates
+A phase is not complete merely because files exist. It must compile in the specified Unity editor, pass its tests, be integrated in a sample scene, and have documented limitations. Android-specific claims require device builds and profiling. Features that are only data models or scoring prototypes must be labelled as such.
+
+## Known technical boundary
+A GitHub repository can hold source code and project configuration, but the Unity editor is required to resolve packages, import assets, generate scenes, compile assemblies, build APK/AAB and profile devices. Without an available Unity editor/device execution environment, those validations remain pending.
