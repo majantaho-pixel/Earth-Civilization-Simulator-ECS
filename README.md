@@ -1,5 +1,9 @@
 # Earth Civilization Simulator (ECS)
 
+**Repository:** https://github.com/majantaho-pixel/Earth-Civilization-Simulator-ECS  
+**Android application name:** Earth Civilization Simulator  
+**Android application ID:** `com.ecs.earthcivilizationsimulator`
+
 Offline-first planetary civilization simulation for Unity 6 LTS, C# and Android, with a URP planet shader and a Built-in render-pipeline fallback.
 
 **The shipping target is a Unity game, not the earlier React/Three.js prototype.**
