@@ -9,7 +9,8 @@ Earth Civilization Simulator is an offline-first, persistent, autonomous Earth-l
 - English UI is the default language.
 - Local-only saves and JSON backup/restore; no account, server or mandatory network.
 - Single-player only for initial release.
-- Observer, God Mode and Human Mode share one persistent world state.
+- Observer, God Mode, Human Mode and First-Person Player Mode share one persistent world state.
+- The player is a persistent human resident, can walk and work in the world, interact with residents, and teleport to selected surface locations.
 - Planetary, regional and local camera scales.
 - Two founders: one male and one female, with initially primitive knowledge.
 - At 1×, one real-world day equals one 365-day in-game year.
@@ -26,7 +27,7 @@ Progression is evidence-driven: knowledge, population capability, resources, inf
 Earth-inspired continents, oceans, islands, mountains, rivers, lakes, forests, deserts, grasslands, climate zones, natural resources and wildlife ecosystems. The player can edit terrain and world parameters in God Mode. World simulation continues when the player observes another region.
 
 ## Human requirements
-Unique identity, name, sex, age, health, needs, personality, skills, occupation, inventory, family and social relationships, memory, knowledge and location. Include birth, childhood, adulthood, aging, reproduction, illness, migration and death. AI must use needs, utility scoring, hierarchical action states and world perception. Actions must have preconditions, progress, costs and outcomes.
+Unique identity, name, sex, age, health, needs, personality, skills, occupation, inventory, family and social relationships, memory, knowledge and location. Residents should communicate, exchange discoveries, learn from one another and collaborate; dialogue must be grounded in agent memory, current goals and evidence. Include birth, childhood, adulthood, aging, reproduction, illness, migration and death. AI must use needs, utility scoring, hierarchical action states and world perception. Actions must have preconditions, progress, costs and outcomes.
 
 ## Economy and governance
 Regional production, consumption, storage, demand, employment, currency, trade and markets. Later phases add governments, nations, diplomacy, military systems and warfare. These systems must emerge from settlement scale and institutions rather than appearing automatically without prerequisites.
@@ -49,6 +50,9 @@ Realistic, scalable 3D presentation. Low/Medium/High/Ultra presets. Target 30 FP
 12. Wildlife, food webs, weather, seasons, pollution and natural disasters.
 13. Versioned offline save/load, backups, corruption recovery and migration.
 14. Android profiling, graphics presets, thermal/battery tests and release packaging.
+15. Settlement market, treasury, price formation and trade transactions.
+16. First-person player embodiment, touch controls, teleportation, direct conversation, work participation and NPC knowledge exchange.
+17. Deeper social cognition, persistent relationships, evidence-based knowledge graphs, natural dialogue and collaborative research.
 
 ## Acceptance gates
 A phase is not complete merely because files exist. It must compile in the specified Unity editor, pass its tests, be integrated in a sample scene, and have documented limitations. Android-specific claims require device builds and profiling. Features that are only data models or scoring prototypes must be labelled as such.
