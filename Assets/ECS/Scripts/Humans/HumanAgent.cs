@@ -38,6 +38,9 @@ namespace ECS.Humans
         public string displayName;
         public bool isPlayerControlled;
         public List<string> knownFacts = new List<string>();
+        public List<HumanSocialRelationship> relationships = new List<HumanSocialRelationship>();
+        public List<HumanSocialMemory> socialMemories = new List<HumanSocialMemory>();
+        public List<HumanSocialGoal> socialGoals = new List<HumanSocialGoal>();
         public BiologicalSex sex;
         public float ageYears;
         public float health = 100f;
