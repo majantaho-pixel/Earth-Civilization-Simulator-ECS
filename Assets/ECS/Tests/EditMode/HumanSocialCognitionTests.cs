@@ -19,7 +19,7 @@ namespace ECS.Tests
             Assert.NotNull(human.relationships);
             Assert.NotNull(human.socialMemories);
             Assert.NotNull(human.socialGoals);
-            Assert.AreEqual(3, human.socialGoals.Count);
+            Assert.AreEqual(4, human.socialGoals.Count);
         }
 
         [Test]
