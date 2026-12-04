@@ -311,7 +311,12 @@ namespace ECS.Humans
                 for (int j = i + 1; j < people.Count; j++)
                 {
                     HumanAgent a = people[i], b = people[j];
-                    if (a == null || b == null || Vector3.Distance(a.worldPosition, b.worldPosition) > radius) continue;
+                    if (a == null || b == null) continue;
+                    float meanRadius = (a.worldPosition.magnitude + b.worldPosition.magnitude) * 0.5f;
+                    float separation = meanRadius > 0.01f
+                        ? SphericalPathfinder.ArcDistance(a.worldPosition, b.worldPosition, meanRadius)
+                        : Vector3.Distance(a.worldPosition, b.worldPosition);
+                    if (separation > radius) continue;
                     transfers += CopyMissing(a, b, maxFactsPerPair);
                     transfers += CopyMissing(b, a, maxFactsPerPair);
                 }
@@ -365,4 +370,104 @@ namespace ECS.Humans
             return state;
         }
     }
+
+    /// <summary>
+    /// Schedules the extended offline world systems on simulation ticks and shares
+    /// their mutable state with the versioned local save system.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class AdvancedWorldSimulationSystem : MonoBehaviour
+    {
+        [SerializeField] private ECS.Core.SimulationDriver simulation;
+        [SerializeField] private HumanSimulationSystem population;
+        [SerializeField] private HumanSaveSystem saveSystem;
+        [SerializeField, Min(0.1f)] private float knowledgeExchangeIntervalGameDays = 1f;
+        [SerializeField, Min(0f)] private float knowledgeExchangeRadius = 25f;
+        [SerializeField, Min(0)] private int maximumFactsPerPair = 2;
+
+        private double previousGameSeconds;
+        private double knowledgeAccumulatorSeconds;
+        private ExtendedWorldState state;
+
+        public ExtendedWorldState State => state;
+
+        private void Start()
+        {
+            if (simulation == null) simulation = FindFirstObjectByType<ECS.Core.SimulationDriver>();
+            if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
+            if (saveSystem == null) saveSystem = FindFirstObjectByType<HumanSaveSystem>();
+            if (simulation == null || simulation.Clock == null || population == null || saveSystem == null)
+            {
+                Debug.LogError("AdvancedWorldSimulationSystem requires SimulationDriver, HumanSimulationSystem and HumanSaveSystem.", this);
+                enabled = false;
+                return;
+            }
+
+            state = saveSystem.ExtendedState ?? new ExtendedWorldState();
+            NormalizeState();
+            previousGameSeconds = simulation.Clock.ElapsedGameSeconds;
+            simulation.Clock.Tick += OnSimulationTick;
+        }
+
+        public void Advance(double elapsedGameSeconds)
+        {
+            if (state == null) state = new ExtendedWorldState();
+            if (double.IsNaN(elapsedGameSeconds) || double.IsInfinity(elapsedGameSeconds) ||
+                elapsedGameSeconds < previousGameSeconds) return;
+
+            double deltaSeconds = elapsedGameSeconds - previousGameSeconds;
+            previousGameSeconds = elapsedGameSeconds;
+            if (deltaSeconds <= 0d || state.worldEdits.pausedByPlayer) return;
+
+            double deltaDays = deltaSeconds / 86400d;
+            if (deltaDays > 0d && deltaDays <= 36500d)
+            {
+                var ecosystem = new EcosystemState
+                {
+                    species = state.wildlife,
+                    pollution = state.pollution,
+                    temperatureAnomaly = state.temperatureAnomaly
+                };
+                ecosystem.Advance((float)deltaDays);
+                state.wildlife = ecosystem.species;
+                state.pollution = Mathf.Clamp(state.pollution, 0f, 100f);
+                state.temperatureAnomaly = Mathf.Clamp(state.temperatureAnomaly, -20f, 20f);
+            }
+
+            knowledgeAccumulatorSeconds += deltaSeconds;
+            double interval = Math.Max(0.1d, knowledgeExchangeIntervalGameDays) * 86400d;
+            if (knowledgeAccumulatorSeconds >= interval)
+            {
+                int intervals = (int)Math.Min(100d, Math.Floor(knowledgeAccumulatorSeconds / interval));
+                knowledgeAccumulatorSeconds -= intervals * interval;
+                if (knowledgeExchangeRadius > 0f && population != null)
+                    for (int i = 0; i < intervals; i++)
+                        KnowledgeDiffusion.Exchange(population.MutableHumans, knowledgeExchangeRadius,
+                            Mathf.Max(0, maximumFactsPerPair));
+            }
+        }
+
+        private void OnSimulationTick(long tick, double elapsedGameSeconds)
+        {
+            Advance(elapsedGameSeconds);
+        }
+
+        private void NormalizeState()
+        {
+            if (state.nations == null) state.nations = new List<NationState>();
+            if (state.diplomacy == null) state.diplomacy = new List<DiplomaticRecord>();
+            if (state.wildlife == null) state.wildlife = new List<WildlifeSpecies>();
+            if (state.worldEdits == null) state.worldEdits = new GodModeWorldEdits();
+        }
+
+        private void OnDestroy()
+        {
+            if (simulation != null && simulation.Clock != null)
+                simulation.Clock.Tick -= OnSimulationTick;
+            if (saveSystem != null && state != null)
+                saveSystem.SetExtendedState(state);
+        }
+    }
+
+
 }
