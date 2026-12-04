@@ -90,7 +90,7 @@ namespace ECS.Humans
             scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.Width(280f),
                 GUILayout.Height(Mathf.Max(160f, panelRect.height - 20f)));
             GUILayout.Label("EARTH CIVILIZATION SIMULATOR");
-            GUILayout.Label("Mode: Civilization Overview (Free)");
+            GUILayout.Label("Civilization Overview (Free) — " + controls.Mode);
             if (player != null && GUILayout.Button("ENTER CHARACTER EXPLORATION"))
                 player.SetFirstPerson(true);
             if (explorationAccess != null)
