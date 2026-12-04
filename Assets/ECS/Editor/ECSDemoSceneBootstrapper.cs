@@ -118,6 +118,9 @@ namespace ECS.EditorTools
             var socialObject = new SerializedObject(social);
             socialObject.FindProperty("population").objectReferenceValue = humans;
             socialObject.ApplyModifiedPropertiesWithoutUndo();
+            var humanSocialObject = new SerializedObject(humans);
+            humanSocialObject.FindProperty("socialCognition").objectReferenceValue = social;
+            humanSocialObject.ApplyModifiedPropertiesWithoutUndo();
 
             HumanConversationSystem conversations = simulationRoot.AddComponent<HumanConversationSystem>();
             var conversationObject = new SerializedObject(conversations);
