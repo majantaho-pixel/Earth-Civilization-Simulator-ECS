@@ -141,6 +141,7 @@ namespace ECS.Humans
 
                 GUILayout.Space(8f);
                 GUILayout.Label("Building placement");
+                GUILayout.Label("Tap dry land outside this panel to place the selected building.");
                 GUILayout.Label("Selected: " + selectedBuildingKind);
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("Shelter")) selectedBuildingKind = SettlementBuildingKind.Shelter;
