@@ -8,6 +8,7 @@ namespace ECS.Humans
         [SerializeField] private WorldControlSystem controls;
         [SerializeField] private HumanSimulationSystem population;
         [SerializeField] private FirstPersonPlayerController player;
+        [SerializeField] private AdvancedWorldSimulationSystem advancedWorld;
         private string renameInput = string.Empty;
 
         private void Start()
@@ -15,9 +16,10 @@ namespace ECS.Humans
             if (controls == null) controls = FindFirstObjectByType<WorldControlSystem>();
             if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
             if (player == null) player = FindFirstObjectByType<FirstPersonPlayerController>();
+            if (advancedWorld == null) advancedWorld = FindFirstObjectByType<AdvancedWorldSimulationSystem>();
         }
 
-        private readonly Rect panelRect = new Rect(12f, 12f, 280f, 450f);
+        private readonly Rect panelRect = new Rect(12f, 12f, 300f, 570f);
 
         private void Update()
         {
@@ -92,6 +94,39 @@ namespace ECS.Humans
                     controls.GrantResources(100f, 100f, 100f);
                 if (GUILayout.Button("Restore selected human needs"))
                     controls.SetSelectedNeeds(0f, 0f, 0f);
+
+                if (advancedWorld != null && advancedWorld.State != null)
+                {
+                    GUILayout.Space(8f);
+                    GUILayout.Label("Planet Environment");
+                    GUILayout.Label("Sea level: " + advancedWorld.State.worldEdits.seaLevelOffset.ToString("0.00"));
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("Sea −")) advancedWorld.AdjustSeaLevel(-0.1f);
+                    if (GUILayout.Button("Sea +")) advancedWorld.AdjustSeaLevel(0.1f);
+                    GUILayout.EndHorizontal();
+
+                    GUILayout.Label("Climate: " + advancedWorld.State.worldEdits.globalTemperatureOffset.ToString("0.0") + " °C");
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("Cool")) advancedWorld.AdjustClimate(-1f);
+                    if (GUILayout.Button("Warm")) advancedWorld.AdjustClimate(1f);
+                    GUILayout.EndHorizontal();
+
+                    GUILayout.Label("Vegetation: " + advancedWorld.State.worldEdits.vegetationBoost.ToString("0.0") + "×");
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("Less green")) advancedWorld.SetVegetation(advancedWorld.State.worldEdits.vegetationBoost - 0.25f);
+                    if (GUILayout.Button("More green")) advancedWorld.SetVegetation(advancedWorld.State.worldEdits.vegetationBoost + 0.25f);
+                    GUILayout.EndHorizontal();
+
+                    GUILayout.Label("Resource multiplier: " + advancedWorld.State.worldEdits.resourceMultiplier.ToString("0.0") + "×");
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("− 0.5×")) advancedWorld.SetResourceMultiplier(advancedWorld.State.worldEdits.resourceMultiplier - 0.5f);
+                    if (GUILayout.Button("+ 0.5×")) advancedWorld.SetResourceMultiplier(advancedWorld.State.worldEdits.resourceMultiplier + 0.5f);
+                    GUILayout.EndHorizontal();
+
+                    if (GUILayout.Button(advancedWorld.State.worldEdits.pausedByPlayer
+                        ? "Resume wildlife / knowledge" : "Pause wildlife / knowledge"))
+                        advancedWorld.ToggleAdvancedPause();
+                }
             }
             if (controls.Mode == WorldControlMode.HumanMode)
                 GUILayout.Label("Tap the planet surface to move the selected human.");
