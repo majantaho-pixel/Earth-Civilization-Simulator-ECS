@@ -54,7 +54,10 @@ namespace ECS.Tests
         {
             var clock = new SimulationClock(3600d);
             double observed = -1d;
-            clock.Tick += (_, elapsed) => observed = elapsed;
+            clock.Tick += (tick, elapsed) =>
+            {
+                if (tick == 1) observed = elapsed;
+            };
             clock.Advance(20d);
             Assert.AreEqual(3600d, observed, 0.0001d);
         }
