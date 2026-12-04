@@ -5,9 +5,7 @@ using ECS.Core;
 namespace ECS.Humans
 {
     /// <summary>
-    /// Tick-driven starter population loop. Needs, decisions and abstract camp-stock actions
-    /// execute here. Spatial perception, movement, physical gathering, animation and
-    /// construction are not implemented yet.
+    /// Tick-driven population loop with utility decisions, camp needs and local spatial resource actions.
     /// </summary>
     public sealed class HumanSimulationSystem : MonoBehaviour
     {
@@ -19,21 +17,25 @@ namespace ECS.Humans
         [SerializeField, Min(0f)] private float thirstPerGameHour = 0.18f;
         [SerializeField, Min(0f)] private float fatiguePerGameHour = 0.08f;
         [SerializeField] private HumanResourcePool resources = new HumanResourcePool();
+        [SerializeField] private WorldResourceField worldResources = WorldResourceField.CreateStarterField();
 
         private readonly List<HumanAgent> humans = new List<HumanAgent>();
         private readonly UtilityAiPlanner planner = new UtilityAiPlanner();
         private readonly HumanActionExecutor actionExecutor = new HumanActionExecutor();
+        private readonly HumanWorldActionExecutor worldActionExecutor = new HumanWorldActionExecutor();
         private double previousTickGameSeconds;
 
         public IReadOnlyList<HumanAgent> Humans => humans;
         public IList<HumanAgent> MutableHumans => humans;
         public HumanResourcePool Resources => resources;
+        public WorldResourceField WorldResources => worldResources;
 
-        public void RestorePopulation(List<HumanAgent> restoredHumans, HumanResourcePool restoredResources)
+        public void RestorePopulation(List<HumanAgent> restoredHumans, HumanResourcePool restoredResources, WorldResourceField restoredWorldResources = null)
         {
             humans.Clear();
             if (restoredHumans != null) humans.AddRange(restoredHumans);
             if (restoredResources != null) resources = restoredResources;
+            if (restoredWorldResources != null) worldResources = restoredWorldResources;
             previousTickGameSeconds = simulation != null && simulation.Clock != null
                 ? simulation.Clock.ElapsedGameSeconds : 0d;
         }
@@ -75,6 +77,7 @@ namespace ECS.Humans
             float gameHours = (float)(elapsedDelta / 3600d);
             float gameYears = gameHours / (24f * 365f);
             actionExecutor.RegenerateResources(resources, gameHours);
+            worldResources.Regenerate(gameHours);
 
             for (int i = 0; i < humans.Count; i++)
             {
@@ -86,7 +89,8 @@ namespace ECS.Humans
                 human.needs.thirst = Mathf.Clamp(human.needs.thirst + thirstPerGameHour * gameHours, 0f, 100f);
                 human.needs.fatigue = Mathf.Clamp(human.needs.fatigue + fatiguePerGameHour * gameHours, 0f, 100f);
                 human.currentActivity = planner.ChooseActivity(human);
-                actionExecutor.Execute(human, resources, gameHours);
+                actionExecutor.Execute(human, resources, gameHours, false);
+                worldActionExecutor.Execute(human, worldResources, resources, gameHours);
             }
         }
 
