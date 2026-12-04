@@ -9,7 +9,9 @@ The player is a persistent human resident of the simulation, not a detached came
 - Mouse: look around.
 - Space: jump.
 - T: teleport to the surface point at the centre of the view.
-- On Android touch screens: left-side virtual movement region, right-side look region, and TALK/WORK/JUMP/TELEPORT buttons.
+- Android landscape controls: floating circular joystick on the left; drag/look pad on the right; dedicated TALK, WORK and JUMP buttons.
+- Touch look sensitivity and movement speed have on-screen sliders and are persisted locally. Desktop mouse sensitivity remains separately configured in the component.
+- Movement input uses a short SmoothDamp response to avoid abrupt starts/stops; Android targets 60 FPS as a requested frame rate (not a guaranteed device frame rate).
 - E: speak with the nearest person in interaction range.
 - F: join the nearby person's current work activity.
 
@@ -33,7 +35,8 @@ The player is a persistent human resident of the simulation, not a detached came
 - Surface movement is a prototype and does not yet provide collision-aware terrain navigation, slopes, stairs, building interiors or vehicles.
 - Teleport works to a visible surface point under the screen centre and through the public surface-projection API; a full world-map destination picker and teleport-to-interior system are not yet implemented.
 - Teleport currently targets the visible planet collider, not arbitrary interiors or inaccessible coordinates.
-- Touch controls are a basic prototype; configurable virtual joystick, sensitivity settings, accessibility remapping and polished interaction UI remain to be built.
+- The dual-touch joystick and sliders are implemented as a functional first-pass IMGUI overlay; visual polish, accessibility remapping, safe-area adaptation and device-specific tuning still require on-device testing.
+- The joystick uses a floating touch origin: press anywhere in the lower-left movement zone, then drag within the circular range. The right side uses drag-to-look, with the lower-right action-button area excluded.
 
 ## Acceptance tests and validation
 Source-level tests are planned for player identity, teleport surface projection, dialogue range and knowledge exchange. Unity compilation, play-mode testing, animation validation, Android touch testing and performance profiling have not been performed.
