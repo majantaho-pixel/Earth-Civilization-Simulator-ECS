@@ -14,8 +14,7 @@ namespace ECS.Humans
         private const string Prefix = "ECS.Exploration.";
         private const double DailyFreeSeconds = 300d;
         private static readonly double[] RewardSeconds = { 0d, 180d, 180d, 240d };
-        private const double MinimumResetIntervalSeconds = 20d * 60d * 60d;
-        private const double MaximumTrustedClockStepSeconds = 36d * 60d * 60d;
+        private const double MinimumResetIntervalSeconds = 24d * 60d * 60d;
 
         [SerializeField] private FirstPersonPlayerController player;
         [SerializeField] private bool gameplayPaused;
@@ -174,20 +173,16 @@ namespace ECS.Humans
             if (now < lastObservedUtcTicks) now = lastObservedUtcTicks;
             long elapsedTicks = now - lastFreeResetUtcTicks;
             double elapsedSeconds = elapsedTicks / (double)TimeSpan.TicksPerSecond;
-            if (elapsedSeconds >= MinimumResetIntervalSeconds &&
-                elapsedSeconds <= MaximumTrustedClockStepSeconds)
+            if (elapsedSeconds >= MinimumResetIntervalSeconds)
             {
+                // Award at most one daily allowance after a long absence; unused
+                // free time expires, while unused rewarded time is retained.
                 freeSecondsRemaining = DailyFreeSeconds;
                 rewardedAdsToday = 0;
                 lastFreeResetUtcTicks = now;
+                lastObservedUtcTicks = now;
                 SaveLedger();
-            }
-            else if (elapsedSeconds > MaximumTrustedClockStepSeconds)
-            {
-                // Do not award a reset after a suspicious clock jump; rebase the
-                // local clock window so legitimate future days can recover.
-                lastFreeResetUtcTicks = now;
-                SaveLedger();
+                return;
             }
             lastObservedUtcTicks = now;
         }
