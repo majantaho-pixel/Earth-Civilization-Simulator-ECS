@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ECS.Humans
@@ -35,6 +36,8 @@ namespace ECS.Humans
     {
         public string id;
         public string displayName;
+        public bool isPlayerControlled;
+        public List<string> knownFacts = new List<string>();
         public BiologicalSex sex;
         public float ageYears;
         public float health = 100f;
