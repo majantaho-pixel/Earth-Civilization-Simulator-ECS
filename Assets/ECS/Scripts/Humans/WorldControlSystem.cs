@@ -26,6 +26,12 @@ namespace ECS.Humans
                 SelectedHumanId = population.Humans[0].id;
         }
 
+        private void Update()
+        {
+            if (population != null && string.IsNullOrEmpty(SelectedHumanId) && population.Humans.Count > 0)
+                SelectedHumanId = population.Humans[0].id;
+        }
+
         public void SetMode(WorldControlMode mode) { Mode = mode; }
 
         public void SetSpeed(float multiplier)
