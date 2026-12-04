@@ -106,6 +106,32 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void EcosystemSanitizesInvalidSpeciesAndEnvironmentValues()
+        {
+            var ecology = new EcosystemState
+            {
+                pollution = float.NaN,
+                temperatureAnomaly = float.PositiveInfinity
+            };
+            ecology.species.Add(new WildlifeSpecies
+            {
+                id = "invalid",
+                population = float.NaN,
+                carryingCapacity = float.PositiveInfinity,
+                growthRate = float.NaN,
+                foodAvailability = float.PositiveInfinity,
+                habitatQuality = float.NaN,
+                harvestPressure = float.NegativeInfinity
+            });
+
+            Assert.DoesNotThrow(() => ecology.Advance(5f));
+            Assert.IsFalse(float.IsNaN(ecology.species[0].population));
+            Assert.IsFalse(float.IsInfinity(ecology.species[0].population));
+            Assert.AreEqual(0f, ecology.pollution);
+            Assert.AreEqual(0f, ecology.temperatureAnomaly);
+        }
+
+        [Test]
         public void KnowledgeDiffusionUsesSurfaceArcRatherThanChordDistance()
         {
             HumanAgent a = HumanAgent.CreateFounder("A", BiologicalSex.Male, new Vector3(0f, 0f, 1000f), 1);
