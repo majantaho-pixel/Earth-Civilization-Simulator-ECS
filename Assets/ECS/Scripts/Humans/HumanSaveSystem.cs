@@ -9,7 +9,7 @@ namespace ECS.Humans
     [Serializable]
     public sealed class HumanWorldSaveData
     {
-        public int formatVersion = 5;
+        public int formatVersion = 6;
         public double elapsedGameSeconds;
         public float speedMultiplier = 1f;
         public List<HumanAgent> humans = new List<HumanAgent>();
