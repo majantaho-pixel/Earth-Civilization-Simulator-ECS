@@ -9,7 +9,7 @@ namespace ECS.Humans
     [Serializable]
     public sealed class HumanWorldSaveData
     {
-        public int formatVersion = 4;
+        public int formatVersion = 5;
         public double elapsedGameSeconds;
         public float speedMultiplier = 1f;
         public List<HumanAgent> humans = new List<HumanAgent>();
@@ -73,7 +73,7 @@ namespace ECS.Humans
                 {
                     elapsedGameSeconds = simulation.Clock.ElapsedGameSeconds,
                     speedMultiplier = simulation.Clock.SpeedMultiplier,
-                    formatVersion = 4,
+                    formatVersion = 5,
                     humans = new List<HumanAgent>(population.Humans),
                     resources = population.Resources,
                     worldResources = population.WorldResources,
@@ -137,6 +137,7 @@ namespace ECS.Humans
                 if (data == null)
                     throw new InvalidDataException("No valid save file was found.", primaryLoadError);
 
+                if (data.formatVersion < 5) MigrateLegacySurfaceCoordinates(data);
                 simulation.Clock.RestoreState(data.elapsedGameSeconds, data.speedMultiplier);
                 population.RestorePopulation(data.humans, data.resources, data.worldResources, data.settlement, data.technology);
                 if (familySystem != null)
@@ -158,9 +159,32 @@ namespace ECS.Humans
             string json = File.ReadAllText(path);
             HumanWorldSaveData data = JsonUtility.FromJson<HumanWorldSaveData>(json);
             if (data == null || (data.formatVersion != 1 && data.formatVersion != 2 &&
-                data.formatVersion != 3 && data.formatVersion != 4))
+                data.formatVersion != 3 && data.formatVersion != 4 && data.formatVersion != 5))
                 throw new InvalidDataException("Unsupported or empty save format.");
             return data;
+        }
+
+        private void MigrateLegacySurfaceCoordinates(HumanWorldSaveData data)
+        {
+            Vector3 offset = population.SurfaceOrigin;
+            if (data.humans != null)
+            {
+                for (int i = 0; i < data.humans.Count; i++)
+                {
+                    HumanAgent human = data.humans[i];
+                    if (human == null) continue;
+                    human.worldPosition += offset;
+                    if (human.hasManualDestination) human.manualDestination += offset;
+                }
+            }
+            if (data.worldResources != null)
+            {
+                IReadOnlyList<WorldResourceNode> nodes = data.worldResources.Nodes;
+                for (int i = 0; i < nodes.Count; i++)
+                    if (nodes[i] != null) nodes[i].position += offset;
+            }
+            if (data.settlement != null) data.settlement.center += offset;
+            data.formatVersion = 5;
         }
 
         private void OnApplicationPause(bool paused)
