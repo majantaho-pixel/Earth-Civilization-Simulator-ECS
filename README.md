@@ -16,14 +16,15 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 6 basic pair formation, pregnancy timer and child registration prototype
 - [x] Phase 7 partial local JSON save/load for clock, population, family state and camp resources
 - [x] Phase 8 initial evidence-gated technology progression rules and EditMode tests
+- [x] Phase 9 finite spatial resource nodes, direct agent movement, harvesting and version 2 save integration
 - [x] Unity Editor demo-scene bootstrapper for the implemented systems
 - [ ] Unity editor compilation and test execution (including newly authored technology tests)
 - [ ] Earth-authentic land/ocean geography, rivers, terrain streaming and materials
-- [ ] Human movement, spatial perception, physical resource interaction and animations
+- [ ] Terrain-aware pathfinding, spatial perception, physical resource visuals and animations
 - [ ] Multi-generation family systems, genetics, learning, population aggregation and civilization systems
 - [ ] Research-point generation, knowledge diffusion, complete technology tree and era integration
 - [ ] Economy, government, God Mode, Human Mode and wildlife
-- [ ] Complete-world save coverage, Android profiling, APK/AAB release validation
+- [ ] Complete-world save coverage (technology, settlement, environment and world state), Android profiling, APK/AAB release validation
 
 A checked item above means source files have been added, not that a Unity build has been verified. See each phase document for its exact scope and limitations.
 
@@ -32,7 +33,7 @@ A checked item above means source files have been added, not that a Unity build 
 - `Assets/ECS/Scripts/Core` — clock, settings and simulation driver
 - `Assets/ECS/Scripts/Planet` — planet mesh and biome foundation
 - `Assets/ECS/Scripts/Camera` — planetary navigation
-- `Assets/ECS/Scripts/Humans` — human data, utility-AI planner, action execution, family prototype, local persistence and initial technology progression
+- `Assets/ECS/Scripts/Humans` — human data, utility-AI planner, action execution, family prototype, local persistence, spatial resource gathering and initial technology progression
 - `Assets/ECS/Tests/EditMode` — clock unit tests
 - `Documentation` — requirements, phase setup and acceptance criteria
 
@@ -73,5 +74,6 @@ At 1×, one real-world day advances exactly one in-game year of 365 days. The cl
 - [Phase 6 — Family and births](Documentation/PHASE_6_FAMILY_AND_BIRTHS.md)
 - [Phase 7 — Local save/load](Documentation/PHASE_7_LOCAL_SAVE_LOAD.md)
 - [Phase 8 — Technology progression](Documentation/PHASE_8_TECHNOLOGY_PROGRESSION.md)
+- [Phase 9 — World resources](Documentation/PHASE_9_WORLD_RESOURCES.md)
 - [Delivery roadmap](Documentation/DELIVERY_ROADMAP.md)
 - [Editor demo-scene bootstrapper](Documentation/EDITOR_DEMO_SCENE.md)
