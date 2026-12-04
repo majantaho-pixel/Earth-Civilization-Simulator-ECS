@@ -18,6 +18,7 @@ namespace ECS.Humans
         [SerializeField, Min(0f)] private float fatiguePerGameHour = 0.08f;
         [SerializeField] private HumanResourcePool resources = new HumanResourcePool();
         [SerializeField] private WorldResourceField worldResources = WorldResourceField.CreateStarterField();
+        [SerializeField] private SettlementModel settlement = new SettlementModel();
 
         private readonly List<HumanAgent> humans = new List<HumanAgent>();
         private readonly UtilityAiPlanner planner = new UtilityAiPlanner();
@@ -29,14 +30,17 @@ namespace ECS.Humans
         public IList<HumanAgent> MutableHumans => humans;
         public HumanResourcePool Resources => resources;
         public WorldResourceField WorldResources => worldResources;
+        public SettlementModel Settlement => settlement;
 
-        public void RestorePopulation(List<HumanAgent> restoredHumans, HumanResourcePool restoredResources, WorldResourceField restoredWorldResources = null)
+        public void RestorePopulation(List<HumanAgent> restoredHumans, HumanResourcePool restoredResources, WorldResourceField restoredWorldResources = null, SettlementModel restoredSettlement = null)
         {
             humans.Clear();
             if (restoredHumans != null) humans.AddRange(restoredHumans);
             if (restoredResources != null) resources = restoredResources;
             if (restoredWorldResources != null) worldResources = restoredWorldResources;
             if (worldResources == null) worldResources = WorldResourceField.CreateStarterField();
+            if (restoredSettlement != null) settlement = restoredSettlement;
+            if (settlement == null) settlement = new SettlementModel();
             previousTickGameSeconds = simulation != null && simulation.Clock != null
                 ? simulation.Clock.ElapsedGameSeconds : 0d;
         }
@@ -68,6 +72,7 @@ namespace ECS.Humans
             }
 
             if (worldResources == null) worldResources = WorldResourceField.CreateStarterField();
+            if (settlement == null) settlement = new SettlementModel();
             previousTickGameSeconds = simulation.Clock.ElapsedGameSeconds;
             simulation.Clock.Tick += OnSimulationTick;
         }
@@ -81,6 +86,7 @@ namespace ECS.Humans
             actionExecutor.RegenerateResources(resources, gameHours);
             worldResources.Regenerate(gameHours);
 
+            int constructionWorkers = 0;
             for (int i = 0; i < humans.Count; i++)
             {
                 HumanAgent human = humans[i];
@@ -91,9 +97,18 @@ namespace ECS.Humans
                 human.needs.thirst = Mathf.Clamp(human.needs.thirst + thirstPerGameHour * gameHours, 0f, 100f);
                 human.needs.fatigue = Mathf.Clamp(human.needs.fatigue + fatiguePerGameHour * gameHours, 0f, 100f);
                 human.currentActivity = planner.ChooseActivity(human);
+                if (settlement.activeProject != null && human.needs.hunger < 65f &&
+                    human.needs.thirst < 65f && human.needs.fatigue < 70f && human.health > 50f)
+                {
+                    human.currentActivity = HumanActivity.BuildShelter;
+                    constructionWorkers++;
+                }
                 actionExecutor.Execute(human, resources, gameHours, false);
                 worldActionExecutor.Execute(human, worldResources, resources, gameHours);
             }
+
+            settlement.AdvanceConstruction(gameHours, constructionWorkers);
+            settlement.Produce(gameHours, resources);
         }
 
         private void OnDestroy()
