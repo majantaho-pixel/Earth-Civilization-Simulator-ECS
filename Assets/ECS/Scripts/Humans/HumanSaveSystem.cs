@@ -84,6 +84,7 @@ namespace ECS.Humans
 
             try
             {
+                SetExtendedState(extendedWorld);
                 var data = new HumanWorldSaveData
                 {
                     elapsedGameSeconds = simulation.Clock.ElapsedGameSeconds,
