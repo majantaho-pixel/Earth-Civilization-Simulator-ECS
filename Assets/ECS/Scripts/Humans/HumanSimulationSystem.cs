@@ -143,7 +143,7 @@ namespace ECS.Humans
                     human.hasManualDestination = false;
                     human.currentActivity = (needsSettlementWood || needsResearchWood) ? HumanActivity.Gather : planner.ChooseActivity(human);
                 }
-                if (!researchAssigned && !string.IsNullOrEmpty(technology.ActiveResearchId) &&
+                if (!human.hasManualDestination && !researchAssigned && !string.IsNullOrEmpty(technology.ActiveResearchId) &&
                     human.needs.hunger < 65f && human.needs.thirst < 65f &&
                     human.needs.fatigue < 70f && human.health > 50f)
                 {
@@ -151,7 +151,7 @@ namespace ECS.Humans
                     researchAssigned = true;
                     researchPoints += gameHours * (0.5f + human.personality.industriousness);
                 }
-                if (settlement.activeProject != null && human.currentActivity != HumanActivity.Research && human.needs.hunger < 65f &&
+                if (settlement.activeProject != null && !human.hasManualDestination && human.currentActivity != HumanActivity.Research && human.needs.hunger < 65f &&
                     human.needs.thirst < 65f && human.needs.fatigue < 70f && human.health > 50f)
                 {
                     human.currentActivity = HumanActivity.BuildShelter;
