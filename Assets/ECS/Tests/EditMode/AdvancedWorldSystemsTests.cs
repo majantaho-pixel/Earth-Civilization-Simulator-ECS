@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+using ECS.Humans;
+using ECS.Planet;
+
+namespace ECS.Tests
+{
+    public sealed class AdvancedWorldSystemsTests
+    {
+        [Test]
+        public void SphericalPathfinderFindsTraversableRoute()
+        {
+            var nodes = new List<WorldWaypoint>
+            {
+                new WorldWaypoint { id = "a", position = new Vector3(0, 0, 100), traversable = true },
+                new WorldWaypoint { id = "blocked", position = new Vector3(0, 50, 86.6f), traversable = false },
+                new WorldWaypoint { id = "b", position = new Vector3(0, 100, 0), traversable = true }
+            };
+            List<Vector3> path = SphericalPathfinder.FindPath(nodes, 0, 2, 200f, 100f);
+            Assert.AreEqual(2, path.Count);
+            Assert.AreEqual(nodes[0].position, path[0]);
+            Assert.AreEqual(nodes[2].position, path[1]);
+        }
+
+        [Test]
+        public void BuildingPlacementRejectsWaterAndCloseStructures()
+        {
+            Assert.AreEqual(PlacementFailure.Water,
+                BuildingPlacementValidator.Validate(Vector3.up * 100, Vector3.up, null, 10, 20, 100, Vector3.zero, true));
+            Assert.AreEqual(PlacementFailure.TooClose,
+                BuildingPlacementValidator.Validate(Vector3.up * 100, Vector3.up,
+                    new List<Vector3> { Vector3.up * 104 }, 10, 20, 100, Vector3.zero, false));
+        }
+
+        [Test]
+        public void ProductionConsumesInputsAndCreatesOutput()
+        {
+            var inventory = new ProductionInventory { wagePerWorkerHour = 1f, taxRate = 0.1f, treasury = 100f };
+            inventory.Add("wood", 10f);
+            var recipe = new ProductionRecipe
+            {
+                id = "planks", outputGood = "plank", outputAmount = 2f, workHours = 1f,
+                inputs = new List<GoodAmount> { new GoodAmount { good = "wood", amount = 2f } }
+            };
+            Assert.IsTrue(inventory.Run(recipe, 2f, 2f));
+            Assert.AreEqual(4f, inventory.Get("plank"), 0.001f);
+            Assert.AreEqual(6f, inventory.Get("wood"), 0.001f);
+        }
+
+        [Test]
+        public void GovernanceAndEcosystemAdvanceDeterministically()
+        {
+            var government = new GovernanceState();
+            Assert.IsTrue(government.SetRelation("a", "b", DiplomaticRelation.Allied));
+            Assert.AreEqual(DiplomaticRelation.Allied, government.relations[0].relation);
+            var ecology = new EcosystemState();
+            ecology.species.Add(new WildlifeSpecies
+            {
+                id = "deer", population = 40f, carryingCapacity = 100f,
+                growthRate = 0.02f, foodAvailability = 1f, habitatQuality = 1f
+            });
+            ecology.Advance(10f);
+            Assert.Greater(ecology.species[0].population, 40f);
+        }
+
+        [Test]
+        public void EarthReferenceDataRecognizesContinentsAndOcean()
+        {
+            Assert.IsTrue(EarthGeographyData.IsLand(40f, -100f));
+            Assert.IsTrue(EarthGeographyData.IsLand(-5f, 20f));
+            Assert.IsFalse(EarthGeographyData.IsLand(0f, -140f));
+        }
+
+        [Test]
+        public void ExtendedWorldStateRoundTripsPersistentSystems()
+        {
+            var state = new ExtendedWorldState();
+            state.nations.Add(new NationState { id = "n1", name = "Test Nation", population = 25 });
+            state.wildlife.Add(new WildlifeSpecies { id = "w1", population = 12 });
+            state.worldEdits.AdjustSeaLevel(0.2f);
+            ExtendedWorldState restored = ExtendedWorldState.FromJson(state.ToJson());
+            Assert.AreEqual("Test Nation", restored.nations[0].name);
+            Assert.AreEqual(12f, restored.wildlife[0].population);
+            Assert.AreEqual(0.2f, restored.worldEdits.seaLevelOffset, 0.001f);
+        }
+    }
+}
