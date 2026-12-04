@@ -103,6 +103,9 @@ namespace ECS.EditorTools
             advancedWorldObject.FindProperty("saveSystem").objectReferenceValue = saves;
             advancedWorldObject.FindProperty("planet").objectReferenceValue = generator;
             advancedWorldObject.ApplyModifiedPropertiesWithoutUndo();
+            var humanAdvancedObject = new SerializedObject(humans);
+            humanAdvancedObject.FindProperty("advancedWorld").objectReferenceValue = advancedWorld;
+            humanAdvancedObject.ApplyModifiedPropertiesWithoutUndo();
 
             HumanVisualSystem visuals = simulationRoot.AddComponent<HumanVisualSystem>();
             var visualObject = new SerializedObject(visuals);
