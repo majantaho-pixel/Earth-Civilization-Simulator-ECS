@@ -128,7 +128,7 @@ namespace ECS.Humans
             };
         }
 
-        private static int StableHash(string value)
+        private static float Inherit(float mother, float father, System.Random random)\n        {\n            float midpoint = (mother + father) * 0.5f;\n            float mutation = ((float)random.NextDouble() - 0.5f) * 0.08f;\n            return Mathf.Clamp01(midpoint + mutation);\n        }\n\n        private static int StableHash(string value)
         {
             unchecked
             {
