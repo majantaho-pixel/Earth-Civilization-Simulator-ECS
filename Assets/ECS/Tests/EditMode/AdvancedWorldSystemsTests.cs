@@ -106,6 +106,20 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void KnowledgeDiffusionUsesSurfaceArcRatherThanChordDistance()
+        {
+            HumanAgent a = HumanAgent.CreateFounder("A", BiologicalSex.Male, new Vector3(0f, 0f, 1000f), 1);
+            HumanAgent b = HumanAgent.CreateFounder("B", BiologicalSex.Female, new Vector3(1000f, 0f, 0f), 2);
+            a.knownFacts.Add("surface navigation");
+
+            // The straight chord is about 1414 units, but the spherical arc is about 1571.
+            // A 1500-unit interaction radius must therefore reject this exchange.
+            int transfers = KnowledgeDiffusion.Exchange(new List<HumanAgent> { a, b }, 1500f);
+            Assert.AreEqual(0, transfers);
+            Assert.IsFalse(b.knownFacts.Contains("surface navigation"));
+        }
+
+        [Test]
         public void EarthReferenceDataRecognizesContinentsAndOcean()
         {
             Assert.IsTrue(EarthGeographyData.IsLand(40f, -100f));
