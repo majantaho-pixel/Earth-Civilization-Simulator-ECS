@@ -90,6 +90,12 @@ namespace ECS.EditorTools
             saveObject.FindProperty("familySystem").objectReferenceValue = family;
             saveObject.ApplyModifiedPropertiesWithoutUndo();
 
+            HumanVisualSystem visuals = simulationRoot.AddComponent<HumanVisualSystem>();
+            var visualObject = new SerializedObject(visuals);
+            visualObject.FindProperty("population").objectReferenceValue = humans;
+            visualObject.FindProperty("planet").objectReferenceValue = generator;
+            visualObject.ApplyModifiedPropertiesWithoutUndo();
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenesFolder + "/ECS_Demo.unity");
             AssetDatabase.SaveAssets();
