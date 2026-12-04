@@ -608,6 +608,7 @@ namespace ECS.Humans
         {
             if (state == null || !IsFinite(delta)) return;
             state.worldEdits.AdjustClimate(delta);
+            state.temperatureAnomaly = state.worldEdits.globalTemperatureOffset;
             ApplyPlanetParameters();
         }
 
