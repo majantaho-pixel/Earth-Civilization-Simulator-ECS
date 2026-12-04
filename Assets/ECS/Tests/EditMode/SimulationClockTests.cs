@@ -73,7 +73,7 @@ namespace ECS.Tests
 
             double observed = -1d;
             clock.Tick += (tick, elapsed) => observed = elapsed;
-            clock.Advance(5d);
+            clock.Advance(3d);
             Assert.AreEqual(7200d, observed, 0.0001d);
         }
 
