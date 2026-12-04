@@ -124,6 +124,7 @@ namespace ECS.EditorTools
             hudObject.FindProperty("controls").objectReferenceValue = controls;
             hudObject.FindProperty("population").objectReferenceValue = humans;
             hudObject.FindProperty("advancedWorld").objectReferenceValue = advancedWorld;
+            hudObject.FindProperty("saveSystem").objectReferenceValue = saves;
             hudObject.ApplyModifiedPropertiesWithoutUndo();
 
             SocialCognitionSystem social = simulationRoot.AddComponent<SocialCognitionSystem>();
