@@ -32,3 +32,9 @@ The editor demo-scene bootstrapper creates `SocialCognitionSystem` on the ECS Si
 - Android build, device profiling and APK/AAB validation: not run.
 
 A phase is not accepted as complete merely because files exist. It must compile in Unity, pass its tests, be integrated into a sample scene and have documented limitations. Android-specific claims require device builds and profiling.
+
+## December 2026 pending-stage increment
+
+New source foundations are recorded in [PENDING_STAGE_FOUNDATIONS.md](PENDING_STAGE_FOUNDATIONS.md): approximate Earth-inspired continent/river masks; spherical A* over supplied surface waypoints; building placement checks; recipe-based production, wages and basic tax accounting; nation/diplomacy models; a bounded wildlife population model; proximity knowledge diffusion; God Mode world-edit parameters; and an extended-world JSON schema. EditMode test source has also been added.
+
+These additions reduce the amount of unimplemented foundation work, but they do not satisfy the corresponding full delivery gates. In particular, the systems are not yet integrated into the main simulation tick or NPC navigation, the extended state is not connected to the primary save pipeline, and the geography is approximate rather than authoritative Earth GIS data. Unity compilation and tests have not been run in this environment. The README checkboxes remain unchecked until the acceptance gates are met.
