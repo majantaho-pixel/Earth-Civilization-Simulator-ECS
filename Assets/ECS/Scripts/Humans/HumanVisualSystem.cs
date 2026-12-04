@@ -134,11 +134,16 @@ namespace ECS.Humans
                     visual.GetComponent<MeshRenderer>().sharedMaterial = sharedMaterial;
                     buildingObjects.Add(building.id, visual);
                 }
-                Vector3 normal = population.Settlement.center.sqrMagnitude > 0.001f
+                Vector3 fallbackNormal = population.Settlement.center.sqrMagnitude > 0.001f
                     ? population.Settlement.center.normalized : Vector3.up;
-                Vector3 tangent = Vector3.Cross(normal, Vector3.right).normalized;
-                if (tangent.sqrMagnitude < 0.01f) tangent = Vector3.Cross(normal, Vector3.forward).normalized;
-                visual.transform.position = population.Settlement.center + tangent * (i * 5f) + normal * 1.5f;
+                Vector3 normal = building.position.sqrMagnitude > 0.001f
+                    ? building.position.normalized : fallbackNormal;
+                Vector3 legacyTangent = Vector3.Cross(fallbackNormal, Vector3.right).normalized;
+                if (legacyTangent.sqrMagnitude < 0.01f)
+                    legacyTangent = Vector3.Cross(fallbackNormal, Vector3.forward).normalized;
+                Vector3 basePosition = building.position.sqrMagnitude > 0.001f
+                    ? building.position : population.Settlement.center + legacyTangent * (i * 5f);
+                visual.transform.position = basePosition + normal * 1.5f;
                 visual.transform.rotation = Quaternion.FromToRotation(Vector3.up, normal);
                 visual.transform.localScale = building.kind == SettlementBuildingKind.Shelter
                     ? new Vector3(4f, 3f, 4f) : new Vector3(3f, 2f, 3f);
