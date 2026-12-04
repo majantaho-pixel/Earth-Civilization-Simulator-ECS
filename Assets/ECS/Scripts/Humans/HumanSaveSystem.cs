@@ -9,7 +9,7 @@ namespace ECS.Humans
     [Serializable]
     public sealed class HumanWorldSaveData
     {
-        public int formatVersion = 6;
+        public int formatVersion = 7;
         public double elapsedGameSeconds;
         public float speedMultiplier = 1f;
         public List<HumanAgent> humans = new List<HumanAgent>();
@@ -37,6 +37,16 @@ namespace ECS.Humans
         [SerializeField] private ExtendedWorldState extendedWorld = new ExtendedWorldState();
 
         public ExtendedWorldState ExtendedState => extendedWorld;
+
+        public void SetExtendedState(ExtendedWorldState state)
+        {
+            extendedWorld = state ?? new ExtendedWorldState();
+            if (extendedWorld.schemaVersion != 1) extendedWorld.schemaVersion = 1;
+            if (extendedWorld.nations == null) extendedWorld.nations = new List<NationState>();
+            if (extendedWorld.diplomacy == null) extendedWorld.diplomacy = new List<DiplomaticRecord>();
+            if (extendedWorld.wildlife == null) extendedWorld.wildlife = new List<WildlifeSpecies>();
+            if (extendedWorld.worldEdits == null) extendedWorld.worldEdits = new GodModeWorldEdits();
+        }
 
         public string SavePath => Path.Combine(Application.persistentDataPath, "earth_civilization_save.json");
         public string BackupPath => SavePath + ".bak";
@@ -147,7 +157,7 @@ namespace ECS.Humans
                 if (data.formatVersion < 5) MigrateLegacySurfaceCoordinates(data);
                 simulation.Clock.RestoreState(data.elapsedGameSeconds, data.speedMultiplier);
                 population.RestorePopulation(data.humans, data.resources, data.worldResources, data.settlement, data.technology, data.market);
-                extendedWorld = data.extendedWorld ?? new ExtendedWorldState();
+                SetExtendedState(data.extendedWorld);
                 if (familySystem != null)
                     familySystem.ResetTimeBaseline(simulation.Clock.ElapsedGameSeconds);
 
