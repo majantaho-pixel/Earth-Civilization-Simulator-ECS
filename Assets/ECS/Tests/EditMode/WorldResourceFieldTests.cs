@@ -56,6 +56,25 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void AgentFollowsSphericalArcInsteadOfCuttingThroughPlanet()
+        {
+            var field = new WorldResourceField(new List<WorldResourceNode>
+            {
+                new WorldResourceNode { id = "wood", kind = WorldResourceKind.Wood,
+                    position = new Vector3(100f, 0f, 0f), amount = 50f, interactionRadius = 1f }
+            });
+            var human = HumanAgent.CreateFounder("Surface walker", BiologicalSex.Male,
+                new Vector3(0f, 0f, 100f), 43);
+            human.currentActivity = HumanActivity.Gather;
+            var executor = new HumanWorldActionExecutor { MovementUnitsPerGameHour = 10f };
+            executor.Execute(human, field, new HumanResourcePool(), 1f);
+
+            Assert.AreEqual(100f, human.worldPosition.magnitude, 0.01f);
+            Assert.Greater(human.worldPosition.x, 0f);
+            Assert.Greater(human.worldPosition.z, 0f);
+        }
+
+        [Test]
         public void StarterResourcesArePlacedRelativeToSurfaceOrigin()
         {
             Vector3 origin = new Vector3(0f, 1000f, 0f);
