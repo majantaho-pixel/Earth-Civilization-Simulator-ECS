@@ -123,13 +123,15 @@ namespace ECS.Humans
             Vector3 next = transform.position + input * walkSpeed * Time.deltaTime;
             Vector3 direction = next.normalized;
             Vector3 surface = planet.GetSurfacePoint(direction, 0.5f);
-            bool grounded = Vector3.Distance(transform.position, surface) <= eyeHeight + 0.18f;
+            float currentHeight = Mathf.Max(0f, Vector3.Dot(transform.position - planet.GetSurfacePoint(transform.position.normalized, 0.5f), radialUp));
+            bool grounded = currentHeight <= 0.08f;
             if (grounded && verticalSpeed < 0f) verticalSpeed = 0f;
             if (grounded && Input.GetKeyDown(KeyCode.Space)) verticalSpeed = jumpSpeed;
             verticalSpeed -= gravity * Time.deltaTime;
-            Vector3 moved = surface + radialUp * (grounded ? 0f : verticalSpeed * Time.deltaTime);
-            transform.position = moved;
-            transform.rotation = Quaternion.FromToRotation(Vector3.up, moved.normalized);
+            float nextHeight = Mathf.Max(0f, currentHeight + verticalSpeed * Time.deltaTime);
+            if (nextHeight <= 0f) verticalSpeed = 0f;
+            transform.position = surface + direction * nextHeight;
+            transform.rotation = Quaternion.FromToRotation(Vector3.up, direction);
             PlaceCamera();
         }
 
