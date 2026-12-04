@@ -1,7 +1,7 @@
 {
   "name": "ECS.Core.Tests",
   "rootNamespace": "ECS.Tests",
-  "references": ["ECS.Core", "ECS.Humans"],
+  "references": ["ECS.Core", "ECS.Humans", "ECS.Planet"],
   "includePlatforms": ["Editor"],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
