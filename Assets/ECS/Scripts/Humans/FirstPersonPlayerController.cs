@@ -115,6 +115,25 @@ namespace ECS.Humans
             UpdateHands();
         }
 
+        public void RefreshPlayerAgent()
+        {
+            playerAgent = FindPlayerAgent();
+            if (playerAgent == null)
+            {
+                Vector3 spawn = population != null && population.Settlement != null
+                    ? population.Settlement.center : planet.GetSurfacePoint(Vector3.up, 0.5f);
+                playerAgent = HumanAgent.CreateFounder("You", BiologicalSex.Male, spawn, 8675309);
+                playerAgent.isPlayerControlled = true;
+                population.AddHuman(playerAgent);
+            }
+            playerAgent.isPlayerControlled = true;
+            transform.position = playerAgent.worldPosition;
+            verticalSpeed = 0f;
+            smoothedMove = Vector2.zero;
+            moveVelocity = Vector2.zero;
+            PlaceCamera();
+        }
+
         public void SetFirstPerson(bool enabledState)
         {
             firstPerson = enabledState;
