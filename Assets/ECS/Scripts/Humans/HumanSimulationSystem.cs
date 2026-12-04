@@ -40,7 +40,19 @@ namespace ECS.Humans
         public void RestorePopulation(List<HumanAgent> restoredHumans, HumanResourcePool restoredResources, WorldResourceField restoredWorldResources = null, SettlementModel restoredSettlement = null, TechnologyProgression restoredTechnology = null)
         {
             humans.Clear();
-            if (restoredHumans != null) humans.AddRange(restoredHumans);
+            if (restoredHumans != null)
+            {
+                for (int i = 0; i < restoredHumans.Count; i++)
+                {
+                    HumanAgent restored = restoredHumans[i];
+                    if (restored == null) continue;
+                    if (string.IsNullOrEmpty(restored.id)) restored.id = System.Guid.NewGuid().ToString("N");
+                    if (string.IsNullOrWhiteSpace(restored.displayName)) restored.displayName = "Settler " + (humans.Count + 1);
+                    if (restored.needs == null) restored.needs = new HumanNeeds();
+                    if (restored.personality == null) restored.personality = new HumanPersonality();
+                    humans.Add(restored);
+                }
+            }
             if (restoredResources != null) resources = restoredResources;
             if (restoredWorldResources != null) worldResources = restoredWorldResources;
             if (worldResources == null) worldResources = WorldResourceField.CreateStarterField(GetSurfaceOrigin());
@@ -113,7 +125,7 @@ namespace ECS.Humans
             for (int i = 0; i < humans.Count; i++)
             {
                 HumanAgent human = humans[i];
-                if (human.health <= 0f) continue;
+                if (human == null || human.health <= 0f) continue;
 
                 human.ageYears += gameYears;
                 human.needs.hunger = Mathf.Clamp(human.needs.hunger + hungerPerGameHour * gameHours, 0f, 100f);
