@@ -63,6 +63,21 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void RestoredClockResumesAtSavedTimeAndTickBoundary()
+        {
+            var clock = new SimulationClock(3600d);
+            clock.RestoreState(5400d, 2f);
+            Assert.AreEqual(5400d, clock.ElapsedGameSeconds, 0.0001d);
+            Assert.AreEqual(1L, clock.TotalTicks);
+            Assert.AreEqual(2f, clock.SpeedMultiplier);
+
+            double observed = -1d;
+            clock.Tick += (tick, elapsed) => observed = elapsed;
+            clock.Advance(5d);
+            Assert.AreEqual(7200d, observed, 0.0001d);
+        }
+
+        [Test]
         public void RejectsInvalidTimeInputs()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => new SimulationClock(0d));
