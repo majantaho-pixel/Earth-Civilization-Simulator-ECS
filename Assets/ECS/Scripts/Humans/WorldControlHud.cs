@@ -14,10 +14,37 @@ namespace ECS.Humans
             if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
         }
 
+        private readonly Rect panelRect = new Rect(12f, 12f, 280f, 330f);
+
+        private void Update()
+        {
+            if (controls == null || controls.Mode != WorldControlMode.HumanMode || Camera.main == null) return;
+            Vector2 screenPoint;
+            bool pressed = false;
+            if (Input.touchCount == 1 && Input.GetTouch(0).phase == TouchPhase.Began)
+            {
+                screenPoint = Input.GetTouch(0).position;
+                pressed = true;
+            }
+            else if (Input.touchCount == 0 && Input.GetMouseButtonDown(0))
+            {
+                screenPoint = Input.mousePosition;
+                pressed = true;
+            }
+            else return;
+
+            if (!pressed) return;
+            Vector2 guiPoint = new Vector2(screenPoint.x, Screen.height - screenPoint.y);
+            if (panelRect.Contains(guiPoint)) return;
+            Ray ray = Camera.main.ScreenPointToRay(screenPoint);
+            if (Physics.Raycast(ray, out RaycastHit hit, 10000f))
+                controls.MoveSelectedHuman(hit.point + hit.normal * 0.8f);
+        }
+
         private void OnGUI()
         {
             if (controls == null || population == null) return;
-            GUILayout.BeginArea(new Rect(12f, 12f, 280f, 330f), GUI.skin.box);
+            GUILayout.BeginArea(panelRect, GUI.skin.box);
             GUILayout.Label("EARTH CIVILIZATION SIMULATOR");
             GUILayout.Label("Mode: " + controls.Mode);
             GUILayout.Label("Population: " + population.Humans.Count);
@@ -52,7 +79,7 @@ namespace ECS.Humans
                     controls.SetSelectedNeeds(0f, 0f, 0f);
             }
             if (controls.Mode == WorldControlMode.HumanMode)
-                GUILayout.Label("Human Mode: issue movement orders through WorldControlSystem.MoveSelectedHuman().");
+                GUILayout.Label("Tap the planet surface to move the selected human.");
             GUILayout.EndArea();
         }
     }
