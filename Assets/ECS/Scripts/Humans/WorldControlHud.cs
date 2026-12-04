@@ -138,7 +138,7 @@ namespace ECS.Humans
                     GUILayout.EndHorizontal();
 
                     if (GUILayout.Button(advancedWorld.State.worldEdits.pausedByPlayer
-                        ? "Resume wildlife / knowledge" : "Pause wildlife / knowledge"))
+                        ? "Resume advanced world systems" : "Pause advanced world systems"))
                         advancedWorld.ToggleAdvancedPause();
                 }
             }
