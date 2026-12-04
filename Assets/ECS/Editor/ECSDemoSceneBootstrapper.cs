@@ -114,9 +114,15 @@ namespace ECS.EditorTools
             hudObject.FindProperty("population").objectReferenceValue = humans;
             hudObject.ApplyModifiedPropertiesWithoutUndo();
 
+            SocialCognitionSystem social = simulationRoot.AddComponent<SocialCognitionSystem>();
+            var socialObject = new SerializedObject(social);
+            socialObject.FindProperty("population").objectReferenceValue = humans;
+            socialObject.ApplyModifiedPropertiesWithoutUndo();
+
             HumanConversationSystem conversations = simulationRoot.AddComponent<HumanConversationSystem>();
             var conversationObject = new SerializedObject(conversations);
             conversationObject.FindProperty("population").objectReferenceValue = humans;
+            conversationObject.FindProperty("socialCognition").objectReferenceValue = social;
             conversationObject.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject playerObject = new GameObject("Player Avatar");
