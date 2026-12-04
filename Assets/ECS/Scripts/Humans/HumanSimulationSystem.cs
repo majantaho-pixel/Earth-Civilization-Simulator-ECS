@@ -56,6 +56,7 @@ namespace ECS.Humans
             previousTickGameSeconds = elapsedGameSeconds;
             float gameHours = (float)(elapsedDelta / 3600d);
             float gameYears = gameHours / (24f * 365f);
+            actionExecutor.RegenerateResources(resources, gameHours);
 
             for (int i = 0; i < humans.Count; i++)
             {
