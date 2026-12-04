@@ -12,6 +12,7 @@ namespace ECS.Humans
     {
         [SerializeField] private HumanSimulationSystem population;
         [SerializeField] private FirstPersonPlayerController player;
+        [SerializeField] private SocialCognitionSystem socialCognition;
         [SerializeField, Min(1f)] private float interactionRadius = 4f;
         [SerializeField, Min(0f)] private float knowledgeExchangeRadius = 12f;
         [SerializeField] private int maxKnownFacts = 64;
@@ -26,6 +27,7 @@ namespace ECS.Humans
         {
             if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
             if (player == null) player = FindFirstObjectByType<FirstPersonPlayerController>();
+            if (socialCognition == null) socialCognition = FindFirstObjectByType<SocialCognitionSystem>();
         }
 
         private void Update()
@@ -59,11 +61,11 @@ namespace ECS.Humans
                 return false;
             }
 
-            string fact = target.knownFacts != null && target.knownFacts.Count > 0
-                ? target.knownFacts[0] : "I am still learning about this world.";
             lastSpeaker = target.displayName;
-            lastConversation = target.displayName + ": Hello. I am " + DescribeActivity(target.currentActivity) +
-                ". Something I know: " + fact;
+            lastConversation = socialCognition != null
+                ? target.displayName + ": " + socialCognition.ComposeDialogue(target, actor)
+                : target.displayName + ": Hello. I am " + DescribeActivity(target.currentActivity) + ". I am still learning about this world.";
+            if (socialCognition != null) socialCognition.RecordConversation(actor, target, "Had a direct conversation.");
             ExchangeKnowledge(actor, target);
             actor.needs.social = Mathf.Max(0f, actor.needs.social - 8f);
             target.needs.social = Mathf.Max(0f, target.needs.social - 5f);
@@ -77,6 +79,7 @@ namespace ECS.Humans
             int transferred = 0;
             transferred += CopyUniqueFacts(first, second);
             transferred += CopyUniqueFacts(second, first);
+            if (socialCognition != null) socialCognition.RecordKnowledgeExchange(first, second, transferred);
             return transferred;
         }
 
@@ -92,7 +95,8 @@ namespace ECS.Humans
             actor.currentActivity = target.currentActivity;
             lastSpeaker = target.displayName;
             lastConversation = "You joined " + target.displayName + " in this activity: " +
-                DescribeActivity(target.currentActivity) + ". Work participation is currently a prototype action state.";
+                DescribeActivity(target.currentActivity) + ". Your participation is recorded as cooperative work.";
+            if (socialCognition != null) socialCognition.RecordCooperation(actor, target, DescribeActivity(target.currentActivity));
             return true;
         }
 
