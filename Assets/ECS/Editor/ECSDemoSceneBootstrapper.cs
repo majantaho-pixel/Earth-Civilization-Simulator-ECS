@@ -146,12 +146,17 @@ namespace ECS.EditorTools
 
             GameObject playerObject = new GameObject("Player Avatar");
             FirstPersonPlayerController player = playerObject.AddComponent<FirstPersonPlayerController>();
+            CharacterExplorationAccessSystem explorationAccess = simulationRoot.AddComponent<CharacterExplorationAccessSystem>();
+            var accessObject = new SerializedObject(explorationAccess);
+            accessObject.FindProperty("player").objectReferenceValue = player;
+            accessObject.ApplyModifiedPropertiesWithoutUndo();
             var playerSerialized = new SerializedObject(player);
             playerSerialized.FindProperty("playerCamera").objectReferenceValue = camera;
             playerSerialized.FindProperty("planet").objectReferenceValue = generator;
             playerSerialized.FindProperty("population").objectReferenceValue = humans;
             playerSerialized.FindProperty("orbitCamera").objectReferenceValue = camera.GetComponent<PlanetaryCameraController>();
             playerSerialized.FindProperty("conversations").objectReferenceValue = conversations;
+            playerSerialized.FindProperty("explorationAccess").objectReferenceValue = explorationAccess;
             playerSerialized.ApplyModifiedPropertiesWithoutUndo();
             var conversationSerialized = new SerializedObject(conversations);
             conversationSerialized.FindProperty("player").objectReferenceValue = player;
