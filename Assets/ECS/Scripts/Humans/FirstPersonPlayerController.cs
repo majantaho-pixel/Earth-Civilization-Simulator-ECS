@@ -240,12 +240,16 @@ namespace ECS.Humans
             float buttonHeight = 42f * scale;
             float right = Screen.width - 18f * scale - buttonWidth;
             float bottom = Screen.height - 18f * scale;
+            if (GUI.Button(new Rect(right, 12f * scale, buttonWidth, buttonHeight), "OBSERVE", actionButtonStyle))
+                SetFirstPerson(false);
             if (GUI.Button(new Rect(right, bottom - buttonHeight, buttonWidth, buttonHeight), "JUMP", actionButtonStyle))
                 jumpRequested = true;
             if (GUI.Button(new Rect(right, bottom - (buttonHeight + 8f * scale) * 2f, buttonWidth, buttonHeight), "TALK", actionButtonStyle)
                 && conversations != null) conversations.InteractWithNearest();
             if (GUI.Button(new Rect(right, bottom - (buttonHeight + 8f * scale) * 3f, buttonWidth, buttonHeight), "WORK", actionButtonStyle)
                 && conversations != null) conversations.JoinNearbyWork();
+            if (GUI.Button(new Rect(right, bottom - (buttonHeight + 8f * scale) * 4f, buttonWidth, buttonHeight), "TELEPORT", actionButtonStyle))
+                TeleportToPointer();
 
             GUI.Label(new Rect(14f, 12f, 210f, 24f), "LEFT: MOVE     RIGHT: LOOK", hintStyle);
             GUI.Label(new Rect(14f, 38f, 112f, 20f), "Look sensitivity", hintStyle);
