@@ -1,7 +1,7 @@
 {
   "name": "ECS.Core.Tests",
   "rootNamespace": "ECS.Tests",
-  "references": ["ECS.Core"],
+  "references": ["ECS.Core", "ECS.Humans"],
   "includePlatforms": ["Editor"],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
@@ -10,6 +10,6 @@
   "autoReferenced": false,
   "defineConstraints": ["UNITY_INCLUDE_TESTS"],
   "versionDefines": [],
-  "noEngineReferences": true,
+  "noEngineReferences": false,
   "optionalUnityReferences": ["TestAssemblies"]
 }
