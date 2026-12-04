@@ -9,7 +9,7 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Master requirements and 14-phase roadmap documented
 - [x] Phase 1 core clock, settings and Unity driver
 - [x] EditMode unit tests authored for clock restoration, human actions and family/birth logic
-- [x] Phase 2 procedural spherical mesh and planetary orbit/pan/zoom camera
+- [x] Phase 2 procedural spherical mesh, continental-scale elevation, ocean basins, biome vertex colours and planetary orbit/pan/zoom camera
 - [x] Phase 3 biome vocabulary and first-pass deterministic classifier
 - [x] Phase 4 initial human identity/needs model and utility-AI scoring prototype
 - [x] Phase 5 abstract survival action execution and finite starter resource pool
@@ -17,10 +17,11 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 7 partial local JSON save/load for clock, population, family state and camp resources
 - [x] Phase 8 initial evidence-gated technology progression rules and EditMode tests
 - [x] Phase 9 finite spatial resource nodes, direct agent movement, harvesting and version 2 save integration
-- [x] Phase 10 settlement model, worker-driven construction, shelter capacity, farm food production and version 3 save integration
+- [x] Phase 10 settlement model, autonomous shelter/farm/storehouse priorities, worker-driven construction, shelter capacity, farm food production and version 3 save integration
+- [x] Phase 11 initial continent/ocean relief and biome vertex-colour rendering shader
 - [x] Unity Editor demo-scene bootstrapper for the implemented systems
-- [ ] Unity editor compilation and test execution (including newly authored technology tests)
-- [ ] Earth-authentic land/ocean geography, rivers, terrain streaming and materials
+- [ ] Unity editor compilation and test execution (including newly authored technology, settlement and biome tests)
+- [ ] Earth-authentic geographic data, recognizable continent outlines, rivers, terrain streaming and advanced materials
 - [ ] Terrain-aware pathfinding, spatial perception, physical resource visuals and animations
 - [ ] Multi-generation family systems, genetics, learning, population aggregation and advanced civilization systems
 - [ ] Building placement validation, 3D building prefabs, jobs, construction tools and settlement logistics
@@ -78,5 +79,6 @@ At 1×, one real-world day advances exactly one in-game year of 365 days. The cl
 - [Phase 8 — Technology progression](Documentation/PHASE_8_TECHNOLOGY_PROGRESSION.md)
 - [Phase 9 — World resources](Documentation/PHASE_9_WORLD_RESOURCES.md)
 - [Phase 10 — Settlements](Documentation/PHASE_10_SETTLEMENTS.md)
+- [Phase 11 — Planet surface rendering](Documentation/PHASE_11_PLANET_SURFACE.md)
 - [Delivery roadmap](Documentation/DELIVERY_ROADMAP.md)
 - [Editor demo-scene bootstrapper](Documentation/EDITOR_DEMO_SCENE.md)
