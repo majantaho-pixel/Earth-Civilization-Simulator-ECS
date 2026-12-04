@@ -15,6 +15,23 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Verify Unity license secrets
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=()
+          [[ -n "$UNITY_LICENSE" ]] || missing+=("UNITY_LICENSE")
+          [[ -n "$UNITY_EMAIL" ]] || missing+=("UNITY_EMAIL")
+          [[ -n "$UNITY_PASSWORD" ]] || missing+=("UNITY_PASSWORD")
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::Unity activation is not configured. Missing GitHub Actions secret(s): ${missing[*]}."
+            echo "Activate Unity Personal on a computer and add the Unity_lic.ulf contents as UNITY_LICENSE, plus UNITY_EMAIL and UNITY_PASSWORD."
+            exit 1
+          fi
+
       - name: Run Unity Test Runner
         uses: game-ci/unity-test-runner@v4
         env:
