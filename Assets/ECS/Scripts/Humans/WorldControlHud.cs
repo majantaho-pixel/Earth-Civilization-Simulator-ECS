@@ -1,4 +1,5 @@
 using UnityEngine;
+using ECS.Planet;
 
 namespace ECS.Humans
 {
@@ -12,6 +13,8 @@ namespace ECS.Humans
         [SerializeField] private HumanSaveSystem saveSystem;
         private string renameInput = string.Empty;
         private Vector2 scrollPosition;
+        private SettlementBuildingKind selectedBuildingKind = SettlementBuildingKind.Shelter;
+        private string lastPlacementMessage = "Choose a building, then tap dry land.";
 
         private void Start()
         {
@@ -26,7 +29,8 @@ namespace ECS.Humans
 
         private void Update()
         {
-            if (controls == null || controls.Mode != WorldControlMode.HumanMode ||
+            if (controls == null ||
+                (controls.Mode != WorldControlMode.HumanMode && controls.Mode != WorldControlMode.GodMode) ||
                 (player != null && player.IsFirstPerson) || Camera.main == null) return;
             Vector2 screenPoint;
             bool pressed = false;
@@ -47,7 +51,33 @@ namespace ECS.Humans
             if (panelRect.Contains(guiPoint)) return;
             Ray ray = Camera.main.ScreenPointToRay(screenPoint);
             if (Physics.Raycast(ray, out RaycastHit hit, 10000f))
-                controls.MoveSelectedHuman(hit.point + hit.normal * 0.1f);
+            {
+                if (controls.Mode == WorldControlMode.HumanMode)
+                    controls.MoveSelectedHuman(hit.point + hit.normal * 0.1f);
+                else
+                    TryPlaceSelectedBuilding(hit);
+            }
+        }
+
+        private void TryPlaceSelectedBuilding(RaycastHit hit)
+        {
+            if (population == null || population.Settlement == null)
+            {
+                lastPlacementMessage = "Settlement is unavailable.";
+                return;
+            }
+
+            Vector3 direction = hit.point.normalized;
+            float latitude = Mathf.Asin(Mathf.Clamp(direction.y, -1f, 1f)) * Mathf.Rad2Deg;
+            float longitude = Mathf.Atan2(direction.z, direction.x) * Mathf.Rad2Deg;
+            bool isWater = !EarthGeographyData.IsLand(latitude, longitude);
+            string reason;
+            bool queued = population.Settlement.QueueConstructionAt(
+                selectedBuildingKind, population.Humans.Count, population.Resources,
+                hit.point, hit.normal, isWater, out reason);
+            lastPlacementMessage = queued
+                ? selectedBuildingKind + " construction queued."
+                : reason;
         }
 
         private void OnGUI()
@@ -108,6 +138,19 @@ namespace ECS.Humans
                     controls.GrantResources(100f, 100f, 100f);
                 if (GUILayout.Button("Restore selected human needs"))
                     controls.SetSelectedNeeds(0f, 0f, 0f);
+
+                GUILayout.Space(8f);
+                GUILayout.Label("Building placement");
+                GUILayout.Label("Selected: " + selectedBuildingKind);
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Shelter")) selectedBuildingKind = SettlementBuildingKind.Shelter;
+                if (GUILayout.Button("Farm")) selectedBuildingKind = SettlementBuildingKind.Farm;
+                GUILayout.EndHorizontal();
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Storehouse")) selectedBuildingKind = SettlementBuildingKind.Storehouse;
+                if (GUILayout.Button("Workshop")) selectedBuildingKind = SettlementBuildingKind.Workshop;
+                GUILayout.EndHorizontal();
+                GUILayout.Label(lastPlacementMessage);
 
                 if (advancedWorld != null && advancedWorld.State != null)
                 {
