@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace ECS.Humans
 {
-    public enum HumanSocialGoalType { BuildTrust, LearnKnowledge, Cooperate, FormCommunity }
+    public enum HumanSocialGoalType { BuildTrust, LearnKnowledge, Cooperate, CollaborateResearch, FormCommunity }
 
     [Serializable]
     public sealed class HumanSocialRelationship
@@ -115,6 +115,24 @@ namespace ECS.Humans
             RecordInteraction(first, second, "Shared " + factsTransferred + " piece(s) of learned knowledge.", 0.1f, true, CurrentDay());
         }
 
+        public void RecordResearchCollaboration(IReadOnlyList<HumanAgent> researchers, string researchId)
+        {
+            if (researchers == null || researchers.Count < 2) return;
+            for (int i = 0; i < researchers.Count; i++)
+            {
+                HumanAgent first = researchers[i];
+                if (first == null) continue;
+                for (int j = i + 1; j < researchers.Count; j++)
+                {
+                    HumanAgent second = researchers[j];
+                    if (second == null) continue;
+                    RecordInteraction(first, second, "Collaborated on research: " + researchId, 0.2f, true, CurrentDay());
+                    AdvanceGoal(first, HumanSocialGoalType.CollaborateResearch, 0.35f);
+                    AdvanceGoal(second, HumanSocialGoalType.CollaborateResearch, 0.35f);
+                }
+            }
+        }
+
         public void RecordCooperation(HumanAgent first, HumanAgent second, string activity)
         {
             RecordInteraction(first, second, "Worked together: " + activity, 0.18f, false, CurrentDay());
@@ -135,6 +153,7 @@ namespace ECS.Humans
                 human.socialGoals.Add(new HumanSocialGoal { type = HumanSocialGoalType.LearnKnowledge, description = "Learn useful knowledge from other people" });
                 human.socialGoals.Add(new HumanSocialGoal { type = HumanSocialGoalType.BuildTrust, description = "Build trusting relationships" });
                 human.socialGoals.Add(new HumanSocialGoal { type = HumanSocialGoalType.Cooperate, description = "Cooperate with the community" });
+                human.socialGoals.Add(new HumanSocialGoal { type = HumanSocialGoalType.CollaborateResearch, description = "Collaborate on shared discoveries" });
             }
         }
 
