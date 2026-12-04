@@ -53,7 +53,9 @@ namespace ECS.Core
             {
                 tickAccumulator -= tickInterval;
                 TotalTicks++;
-                Tick?.Invoke(TotalTicks, elapsedGameSeconds);
+                // Publish the exact simulation boundary, not the end of the rendered frame.
+                double tickGameSeconds = TotalTicks * tickInterval;
+                Tick?.Invoke(TotalTicks, tickGameSeconds);
             }
         }
 
