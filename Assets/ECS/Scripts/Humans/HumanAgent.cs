@@ -1,0 +1,80 @@
+using System;
+using UnityEngine;
+
+namespace ECS.Humans
+{
+    public enum BiologicalSex { Male, Female }
+    public enum HumanLifeStage { Infant, Child, Adolescent, Adult, Elder }
+    public enum HumanActivity
+    {
+        Idle, SeekFood, SeekWater, Rest, Sleep, Explore, Gather, BuildShelter,
+        Socialize, Flee, CareForChild
+    }
+
+    [Serializable]
+    public sealed class HumanNeeds
+    {
+        [Range(0f, 100f)] public float hunger = 15f;
+        [Range(0f, 100f)] public float thirst = 10f;
+        [Range(0f, 100f)] public float fatigue = 10f;
+        [Range(0f, 100f)] public float safety = 90f;
+        [Range(0f, 100f)] public float social = 45f;
+    }
+
+    [Serializable]
+    public sealed class HumanPersonality
+    {
+        [Range(0f, 1f)] public float curiosity = 0.5f;
+        [Range(0f, 1f)] public float sociability = 0.5f;
+        [Range(0f, 1f)] public float caution = 0.5f;
+        [Range(0f, 1f)] public float industriousness = 0.5f;
+    }
+
+    [Serializable]
+    public sealed class HumanAgent
+    {
+        public string id;
+        public string displayName;
+        public BiologicalSex sex;
+        public float ageYears;
+        public float health = 100f;
+        public Vector3 worldPosition;
+        public HumanActivity currentActivity;
+        public HumanNeeds needs = new HumanNeeds();
+        public HumanPersonality personality = new HumanPersonality();
+
+        public HumanLifeStage LifeStage
+        {
+            get
+            {
+                if (ageYears < 3f) return HumanLifeStage.Infant;
+                if (ageYears < 12f) return HumanLifeStage.Child;
+                if (ageYears < 18f) return HumanLifeStage.Adolescent;
+                if (ageYears < 65f) return HumanLifeStage.Adult;
+                return HumanLifeStage.Elder;
+            }
+        }
+
+        public static HumanAgent CreateFounder(string name, BiologicalSex sex, Vector3 position, int seed)
+        {
+            var random = new System.Random(seed);
+            return new HumanAgent
+            {
+                id = Guid.NewGuid().ToString("N"),
+                displayName = name,
+                sex = sex,
+                ageYears = 20f + (float)random.NextDouble() * 10f,
+                worldPosition = position,
+                currentActivity = HumanActivity.Idle,
+                needs = new HumanNeeds(),
+                personality = new HumanPersonality
+                {
+                    curiosity = (float)random.NextDouble(),
+                    sociability = (float)random.NextDouble(),
+                    caution = (float)random.NextDouble(),
+                    industriousness = (float)random.NextDouble()
+                }
+            };
+        }
+    }
+}
