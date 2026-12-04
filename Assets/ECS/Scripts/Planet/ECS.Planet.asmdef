@@ -1,0 +1,14 @@
+{
+  "name": "ECS.Planet",
+  "rootNamespace": "ECS.Planet",
+  "references": ["ECS.Core"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
