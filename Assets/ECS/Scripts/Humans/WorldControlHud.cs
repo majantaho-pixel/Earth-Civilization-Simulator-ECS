@@ -21,7 +21,8 @@ namespace ECS.Humans
 
         private void Update()
         {
-            if (controls == null || controls.Mode != WorldControlMode.HumanMode || Camera.main == null) return;
+            if (controls == null || controls.Mode != WorldControlMode.HumanMode ||
+                (player != null && player.IsFirstPerson) || Camera.main == null) return;
             Vector2 screenPoint;
             bool pressed = false;
             if (Input.touchCount == 1 && Input.GetTouch(0).phase == TouchPhase.Began)
