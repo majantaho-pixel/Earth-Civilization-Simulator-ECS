@@ -367,10 +367,28 @@ namespace ECS.Humans
         public float vegetationBoost = 1f;
         public float resourceMultiplier = 1f;
         public bool pausedByPlayer;
-        public void AdjustSeaLevel(float delta) { seaLevelOffset = Mathf.Clamp(seaLevelOffset + delta, -1f, 1f); }
-        public void AdjustClimate(float delta) { globalTemperatureOffset = Mathf.Clamp(globalTemperatureOffset + delta, -10f, 10f); }
-        public void SetVegetation(float value) { vegetationBoost = Mathf.Clamp(value, 0f, 5f); }
-        public void SetResourceMultiplier(float value) { resourceMultiplier = Mathf.Clamp(value, 0f, 10f); }
+        public void AdjustSeaLevel(float delta)
+        {
+            if (!IsFinite(delta)) return;
+            seaLevelOffset = Mathf.Clamp((IsFinite(seaLevelOffset) ? seaLevelOffset : 0f) + delta, -1f, 1f);
+        }
+        public void AdjustClimate(float delta)
+        {
+            if (!IsFinite(delta)) return;
+            globalTemperatureOffset = Mathf.Clamp((IsFinite(globalTemperatureOffset) ? globalTemperatureOffset : 0f) + delta, -10f, 10f);
+        }
+        public void SetVegetation(float value)
+        {
+            if (IsFinite(value)) vegetationBoost = Mathf.Clamp(value, 0f, 5f);
+        }
+        public void SetResourceMultiplier(float value)
+        {
+            if (IsFinite(value)) resourceMultiplier = Mathf.Clamp(value, 0f, 10f);
+        }
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
     }
 
     [Serializable]
@@ -546,6 +564,10 @@ namespace ECS.Humans
             if (state.diplomacy == null) state.diplomacy = new List<DiplomaticRecord>();
             if (state.wildlife == null) state.wildlife = new List<WildlifeSpecies>();
             if (state.worldEdits == null) state.worldEdits = new GodModeWorldEdits();
+            state.worldEdits.seaLevelOffset = Mathf.Clamp(IsFinite(state.worldEdits.seaLevelOffset) ? state.worldEdits.seaLevelOffset : 0f, -1f, 1f);
+            state.worldEdits.globalTemperatureOffset = Mathf.Clamp(IsFinite(state.worldEdits.globalTemperatureOffset) ? state.worldEdits.globalTemperatureOffset : 0f, -10f, 10f);
+            state.worldEdits.vegetationBoost = Mathf.Clamp(IsFinite(state.worldEdits.vegetationBoost) ? state.worldEdits.vegetationBoost : 1f, 0f, 5f);
+            state.worldEdits.resourceMultiplier = Mathf.Clamp(IsFinite(state.worldEdits.resourceMultiplier) ? state.worldEdits.resourceMultiplier : 1f, 0f, 10f);
         }
 
         private void OnDestroy()
