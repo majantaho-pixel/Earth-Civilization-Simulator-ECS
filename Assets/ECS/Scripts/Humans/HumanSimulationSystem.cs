@@ -21,6 +21,7 @@ namespace ECS.Humans
         [SerializeField] private WorldResourceField worldResources;
         [SerializeField] private SettlementModel settlement = new SettlementModel();
         [SerializeField] private TechnologyProgression technology = new TechnologyProgression();
+        [SerializeField] private MarketEconomy market = new MarketEconomy();
 
         private readonly List<HumanAgent> humans = new List<HumanAgent>();
         private readonly UtilityAiPlanner planner = new UtilityAiPlanner();
@@ -35,9 +36,10 @@ namespace ECS.Humans
         public WorldResourceField WorldResources => worldResources;
         public SettlementModel Settlement => settlement;
         public TechnologyProgression Technology => technology;
+        public MarketEconomy Market => market;
         public Vector3 SurfaceOrigin => GetSurfaceOrigin();
 
-        public void RestorePopulation(List<HumanAgent> restoredHumans, HumanResourcePool restoredResources, WorldResourceField restoredWorldResources = null, SettlementModel restoredSettlement = null, TechnologyProgression restoredTechnology = null)
+        public void RestorePopulation(List<HumanAgent> restoredHumans, HumanResourcePool restoredResources, WorldResourceField restoredWorldResources = null, SettlementModel restoredSettlement = null, TechnologyProgression restoredTechnology = null, MarketEconomy restoredMarket = null)
         {
             humans.Clear();
             if (restoredHumans != null)
@@ -61,8 +63,21 @@ namespace ECS.Humans
             if (settlement.center == Vector3.zero) settlement.center = GetSurfaceOrigin();
             if (restoredTechnology != null) technology = restoredTechnology;
             if (technology == null) technology = new TechnologyProgression();
+            if (restoredMarket != null) market = restoredMarket;
+            if (market == null) market = new MarketEconomy();
+            market.EnsureInitialized();
             previousTickGameSeconds = simulation != null && simulation.Clock != null
                 ? simulation.Clock.ElapsedGameSeconds : 0d;
+        }
+
+        public bool BuyFromMarket(MarketGood good, float quantity, out string reason)
+        {
+            return market.TryBuy(good, quantity, resources, simulation != null && simulation.Clock != null ? simulation.Clock.ElapsedGameSeconds : 0d, out reason);
+        }
+
+        public bool SellToMarket(MarketGood good, float quantity, out string reason)
+        {
+            return market.TrySell(good, quantity, resources, simulation != null && simulation.Clock != null ? simulation.Clock.ElapsedGameSeconds : 0d, out reason);
         }
 
         public void AddHuman(HumanAgent human)
@@ -97,6 +112,8 @@ namespace ECS.Humans
             if (settlement == null) settlement = new SettlementModel();
             if (settlement.center == Vector3.zero) settlement.center = surfaceOrigin;
             if (technology == null) technology = new TechnologyProgression();
+            if (market == null) market = new MarketEconomy();
+            market.EnsureInitialized();
             previousTickGameSeconds = simulation.Clock.ElapsedGameSeconds;
             simulation.Clock.Tick += OnSimulationTick;
         }
