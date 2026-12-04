@@ -30,6 +30,10 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C# and Android,
 - [x] Phase 16 first-person player identity, spherical walking/jump prototype, surface teleport, proximity dialogue, player work participation and autonomous nearby knowledge exchange foundation
 - [x] Android dual virtual controls: floating left movement joystick, right-side drag-to-look, circular touch indicators, persistent sensitivity/speed sliders, smoothed movement input, mobile OBSERVE/TELEPORT actions and landscape orientation
 - [x] Phase 17 social-cognition foundation: persistent trust/familiarity/respect relationships, bounded social memories, social goals, state-grounded dialogue, cooperation/knowledge-exchange updates and shared research-collaboration memories
+- [x] Civilization Overview is the default free mode; player entry/exit does not alter the independent civilization clock
+- [x] First-person exploration access ledger foundation: 5-minute daily allowance, separate persistent rewarded balance, 3/3/4-minute reward schedule, active-play-only timer and pause/background persistence hooks
+- [ ] Google AdMob Rewarded adapter, provider-verified callbacks, opt-in ad UI and robust server-backed anti-tamper
+- [ ] Complete menu/loading-screen timer integration, Android lifecycle tests and device validation
 - [x] Unity Editor demo-scene bootstrapper for the implemented systems, including scheduled wildlife/knowledge systems, God Mode environment controls and manual save/load HUD
 - [x] Throttled placeholder visual synchronization to reduce per-frame CPU work
 - [ ] Unity editor compilation and test execution (including newly authored technology, settlement, biome, planet-mesh, resource-origin and control-mode tests)
@@ -127,6 +131,7 @@ At 1×, one real-world day advances exactly one in-game year of 365 days. The cl
 - [Phase 15 — Settlement market and trade](Documentation/PHASE_15_MARKET_ECONOMY.md)
 - [Phase 16 — Player embodiment and social AI](Documentation/PHASE_16_PLAYER_EMBODIMENT_AND_SOCIAL_AI.md)
 - [Phase 17 — Deeper social cognition](Documentation/PHASE_17_DEEPER_SOCIAL_COGNITION.md)
+- [Autonomy and exploration access](Documentation/AUTONOMY_AND_EXPLORATION_ACCESS.md)
 - [Delivery roadmap](Documentation/DELIVERY_ROADMAP.md)
 - [Pending-stage foundations and acceptance gates](Documentation/PENDING_STAGE_FOUNDATIONS.md)
 - [Editor demo-scene bootstrapper](Documentation/EDITOR_DEMO_SCENE.md)
