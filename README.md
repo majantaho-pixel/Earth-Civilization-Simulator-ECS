@@ -77,7 +77,7 @@ These are foundations, not finished production systems. In particular, the geogr
 
 ### Automated validation
 
-- Every push and pull request runs the editor-independent project validator: [Project validation workflow](.github/workflows/project-validation.yml).
+- Every push and pull request runs the editor-independent project validator: [Project validation workflow](.github/workflows/project-validation.yml). It checks package/editor configuration, JSON and assembly-definition references, Android/EditMode workflow wiring, and C# delimiter balance (not semantic compilation).
 - The Unity EditMode workflow is configured for Unity 6.0.23f1: [Unity EditMode workflow](.github/workflows/unity-editmode-tests.yml).
 - A manual ARM64 APK pipeline is provided: [Android APK workflow](.github/workflows/android-apk.yml). It generates the demo scene, configures Android player settings and builds `Builds/EarthCivilizationSimulator.apk`.
 - The project does not yet commit a URP Pipeline Asset/GraphicsSettings configuration. The planet shader therefore includes a Built-in fallback, and runtime placeholder visuals select a shader compatible with the active pipeline. A fully configured URP quality/render-pipeline profile remains an integration task.
