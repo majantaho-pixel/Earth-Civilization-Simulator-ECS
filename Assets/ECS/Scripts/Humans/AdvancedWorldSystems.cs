@@ -564,6 +564,19 @@ namespace ECS.Humans
                 state.temperatureAnomaly = ecosystem.temperatureAnomaly;
             }
 
+            if (population != null && population.Settlement != null)
+            {
+                int livingPopulation = 0;
+                for (int i = 0; i < population.Humans.Count; i++)
+                    if (population.Humans[i] != null && population.Humans[i].health > 0f)
+                        livingPopulation++;
+                float treasury = population.Market != null ? population.Market.treasury : 0f;
+                float food = population.Resources != null ? population.Resources.food : 0f;
+                float water = population.Resources != null ? population.Resources.water : 0f;
+                GovernanceSimulation.Advance(state, population.Settlement, livingPopulation,
+                    treasury, food, water, (float)deltaDays);
+            }
+
             knowledgeAccumulatorSeconds += deltaSeconds;
             double interval = Math.Max(0.1d, knowledgeExchangeIntervalGameDays) * 86400d;
             if (knowledgeAccumulatorSeconds >= interval)
