@@ -14,7 +14,9 @@ namespace ECS.Humans
         [SerializeField] private PlanetMeshGenerator planet;
         [SerializeField] private float humanHeight = 2.2f;
         [SerializeField] private float resourceMarkerScale = 3.5f;
+        [SerializeField, Min(0.05f)] private float visualSyncIntervalSeconds = 0.12f;
 
+        private float visualSyncElapsed;
         private readonly Dictionary<string, GameObject> humanObjects = new Dictionary<string, GameObject>();
         private readonly Dictionary<string, GameObject> resourceObjects = new Dictionary<string, GameObject>();
         private readonly Dictionary<string, GameObject> buildingObjects = new Dictionary<string, GameObject>();
@@ -38,6 +40,9 @@ namespace ECS.Humans
         private void LateUpdate()
         {
             if (population == null || sharedMaterial == null) return;
+            visualSyncElapsed += Time.unscaledDeltaTime;
+            if (visualSyncElapsed < Mathf.Max(0.05f, visualSyncIntervalSeconds)) return;
+            visualSyncElapsed = 0f;
             SyncHumans();
             SyncResources();
             SyncBuildings();
