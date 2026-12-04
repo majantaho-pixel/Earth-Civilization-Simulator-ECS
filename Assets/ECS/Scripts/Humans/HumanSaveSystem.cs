@@ -18,6 +18,7 @@ namespace ECS.Humans
         public SettlementModel settlement;
         public TechnologyProgression technology;
         public MarketEconomy market;
+        public ExtendedWorldState extendedWorld = new ExtendedWorldState();
     }
 
     /// <summary>
@@ -33,6 +34,9 @@ namespace ECS.Humans
 
         private float autoSaveElapsed;
         private bool initialized;
+        [SerializeField] private ExtendedWorldState extendedWorld = new ExtendedWorldState();
+
+        public ExtendedWorldState ExtendedState => extendedWorld;
 
         public string SavePath => Path.Combine(Application.persistentDataPath, "earth_civilization_save.json");
         public string BackupPath => SavePath + ".bak";
@@ -74,13 +78,14 @@ namespace ECS.Humans
                 {
                     elapsedGameSeconds = simulation.Clock.ElapsedGameSeconds,
                     speedMultiplier = simulation.Clock.SpeedMultiplier,
-                    formatVersion = 6,
+                    formatVersion = 7,
                     humans = new List<HumanAgent>(population.Humans),
                     resources = population.Resources,
                     worldResources = population.WorldResources,
                     settlement = population.Settlement,
                     technology = population.Technology,
-                    market = population.Market
+                    market = population.Market,
+                    extendedWorld = extendedWorld ?? new ExtendedWorldState()
                 };
 
                 string json = JsonUtility.ToJson(data, true);
@@ -142,6 +147,7 @@ namespace ECS.Humans
                 if (data.formatVersion < 5) MigrateLegacySurfaceCoordinates(data);
                 simulation.Clock.RestoreState(data.elapsedGameSeconds, data.speedMultiplier);
                 population.RestorePopulation(data.humans, data.resources, data.worldResources, data.settlement, data.technology, data.market);
+                extendedWorld = data.extendedWorld ?? new ExtendedWorldState();
                 if (familySystem != null)
                     familySystem.ResetTimeBaseline(simulation.Clock.ElapsedGameSeconds);
 
@@ -161,7 +167,7 @@ namespace ECS.Humans
             string json = File.ReadAllText(path);
             HumanWorldSaveData data = JsonUtility.FromJson<HumanWorldSaveData>(json);
             if (data == null || (data.formatVersion != 1 && data.formatVersion != 2 &&
-                data.formatVersion != 3 && data.formatVersion != 4 && data.formatVersion != 5 && data.formatVersion != 6))
+                data.formatVersion != 3 && data.formatVersion != 4 && data.formatVersion != 5 && data.formatVersion != 6 && data.formatVersion != 7))
                 throw new InvalidDataException("Unsupported or empty save format.");
             return data;
         }
@@ -210,7 +216,7 @@ namespace ECS.Humans
                 }
                 if (data.settlement != null) data.settlement.center += offset;
             }
-            data.formatVersion = 6;
+            data.formatVersion = 7;
         }
         private void OnApplicationPause(bool paused)
         {
