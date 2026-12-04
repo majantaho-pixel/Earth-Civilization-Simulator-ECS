@@ -9,6 +9,7 @@ namespace ECS.Planet
     {
         [SerializeField] private PlanetSettings settings;
         [SerializeField] private bool generateOnAwake = true;
+        [SerializeField] private bool useEarthInspiredGeography = true;
         [SerializeField, Range(0f, 1f)] private float seaLevel = 0.49f;
         [SerializeField, Range(0.25f, 3.3f)] private float continentScale = 1f;
         [SerializeField, Range(0.5f, 8.3f)] private float detailScale = 3.33f;
@@ -58,9 +59,16 @@ namespace ECS.Planet
                     float continental = SampleNoise(direction, continentScale * settings.NoiseScale, seed);
                     float detail = SampleNoise(direction, detailScale * settings.NoiseScale, seed + 17.3f);
                     float mountain = SampleNoise(direction, detailScale * 2.8f * settings.NoiseScale, seed + 71.9f);
-                    float landMask = Mathf.SmoothStep(0f, 1f,
+                    float proceduralLand = Mathf.SmoothStep(0f, 1f,
                         Mathf.InverseLerp(seaLevel - 0.045f, seaLevel + 0.045f, continental));
+                    float latitudeDegrees = vv * 180f - 90f;
+                    float longitudeDegrees = uu * 360f - 180f;
+                    bool geographicLand = EarthGeographyData.IsLand(latitudeDegrees, longitudeDegrees);
+                    float landMask = useEarthInspiredGeography ? (geographicLand ? 1f : 0f) : proceduralLand;
+                    float river = useEarthInspiredGeography && geographicLand
+                        ? EarthGeographyData.RiverInfluence(latitudeDegrees, longitudeDegrees) : 0f;
                     float landRelief = (continental - seaLevel) * 2.4f + (detail - 0.5f) * 0.34f;
+                    landRelief -= river * 0.11f;
                     float oceanRelief = -0.025f - (0.5f - continental) * 0.14f;
                     float mountainRelief = Mathf.Pow(Mathf.Clamp01(mountain), 3f) * 0.25f * landMask;
                     float elevation = Mathf.Lerp(oceanRelief, landRelief + mountainRelief, landMask);
@@ -97,7 +105,7 @@ namespace ECS.Planet
             }
             generatedMesh = new Mesh
             {
-                name = "ECS Procedural Continental Planet",
+                name = useEarthInspiredGeography ? "ECS Earth-Inspired Geographic Planet" : "ECS Procedural Continental Planet",
                 indexFormat = count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16
             };
             generatedMesh.vertices = vertices;
