@@ -8,7 +8,7 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 
 - [x] Master requirements and 14-phase roadmap documented
 - [x] Phase 1 core clock, settings and Unity driver
-- [x] EditMode unit tests authored for clock invariants and basic human action execution
+- [x] EditMode unit tests authored for clock restoration, human actions and family/birth logic
 - [x] Phase 2 procedural spherical mesh and planetary orbit/pan/zoom camera
 - [x] Phase 3 biome vocabulary and first-pass deterministic classifier
 - [x] Phase 4 initial human identity/needs model and utility-AI scoring prototype
