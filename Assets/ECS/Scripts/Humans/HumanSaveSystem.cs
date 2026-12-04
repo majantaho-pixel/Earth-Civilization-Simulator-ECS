@@ -46,6 +46,17 @@ namespace ECS.Humans
             if (extendedWorld.diplomacy == null) extendedWorld.diplomacy = new List<DiplomaticRecord>();
             if (extendedWorld.wildlife == null) extendedWorld.wildlife = new List<WildlifeSpecies>();
             if (extendedWorld.worldEdits == null) extendedWorld.worldEdits = new GodModeWorldEdits();
+            extendedWorld.pollution = Mathf.Clamp(IsFinite(extendedWorld.pollution) ? extendedWorld.pollution : 0f, 0f, 100f);
+            extendedWorld.temperatureAnomaly = Mathf.Clamp(IsFinite(extendedWorld.temperatureAnomaly) ? extendedWorld.temperatureAnomaly : 0f, -20f, 20f);
+            extendedWorld.worldEdits.seaLevelOffset = Mathf.Clamp(IsFinite(extendedWorld.worldEdits.seaLevelOffset) ? extendedWorld.worldEdits.seaLevelOffset : 0f, -1f, 1f);
+            extendedWorld.worldEdits.globalTemperatureOffset = Mathf.Clamp(IsFinite(extendedWorld.worldEdits.globalTemperatureOffset) ? extendedWorld.worldEdits.globalTemperatureOffset : 0f, -10f, 10f);
+            extendedWorld.worldEdits.vegetationBoost = Mathf.Clamp(IsFinite(extendedWorld.worldEdits.vegetationBoost) ? extendedWorld.worldEdits.vegetationBoost : 1f, 0f, 5f);
+            extendedWorld.worldEdits.resourceMultiplier = Mathf.Clamp(IsFinite(extendedWorld.worldEdits.resourceMultiplier) ? extendedWorld.worldEdits.resourceMultiplier : 1f, 0f, 10f);
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
         public string SavePath => Path.Combine(Application.persistentDataPath, "earth_civilization_save.json");
