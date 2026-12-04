@@ -22,6 +22,8 @@ namespace ECS.Humans
         public SettlementBuildingKind kind;
         public float workRemaining;
         public float totalWork;
+        public Vector3 requestedPosition;
+        public bool hasRequestedPosition;
     }
 
     /// <summary>
@@ -90,6 +92,64 @@ namespace ECS.Humans
             return true;
         }
 
+        public bool QueueConstructionAt(SettlementBuildingKind kind, int population,
+            HumanResourcePool resources, Vector3 candidate, Vector3 surfaceNormal, bool isWater,
+            out string reason)
+        {
+            reason = string.Empty;
+            if (resources == null) { reason = "Resource storage is unavailable."; return false; }
+            if (activeProject != null) { reason = "Another construction project is already active."; return false; }
+            if (population < 2) { reason = "At least two settlers are required."; return false; }
+            if (!IsFinite(candidate) || !IsFinite(surfaceNormal))
+            {
+                reason = "The selected placement point is invalid.";
+                return false;
+            }
+            if (center.sqrMagnitude <= 0.001f) center = Vector3.up * 1000f;
+
+            var occupied = new List<Vector3>();
+            for (int i = 0; i < buildings.Count; i++)
+                if (buildings[i] != null && buildings[i].position.sqrMagnitude > 0.001f)
+                    occupied.Add(buildings[i].position);
+            PlacementFailure failure = BuildingPlacementValidator.Validate(
+                candidate, surfaceNormal, occupied, 8f, 30f, 60f, center, isWater);
+            if (failure != PlacementFailure.None)
+            {
+                reason = "Building placement rejected: " + failure + ".";
+                return false;
+            }
+
+            float woodCost;
+            float workRequired;
+            GetRecipe(kind, out woodCost, out workRequired);
+            if (resources.wood < woodCost)
+            {
+                reason = "Insufficient wood for this building.";
+                return false;
+            }
+
+            resources.wood -= woodCost;
+            activeProject = new SettlementConstructionProject
+            {
+                kind = kind,
+                totalWork = workRequired,
+                workRemaining = workRequired,
+                requestedPosition = candidate,
+                hasRequestedPosition = true
+            };
+            return true;
+        }
+
+        private static bool IsFinite(Vector3 value)
+        {
+            return IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z);
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
         public float GetRecommendedWoodRequirement(int population)
         {
             if (BuildingCount(SettlementBuildingKind.Shelter) == 0) return 12f;
@@ -121,7 +181,9 @@ namespace ECS.Humans
 
             EnsureBuildings();
             Vector3 buildingPosition;
-            if (!TryFindBuildingPosition(out buildingPosition))
+            if (activeProject.hasRequestedPosition)
+                buildingPosition = activeProject.requestedPosition;
+            else if (!TryFindBuildingPosition(out buildingPosition))
                 return false;
 
             buildings.Add(new SettlementBuilding
