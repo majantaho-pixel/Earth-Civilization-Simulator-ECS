@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using ECS.Core;
+using ECS.Planet;
 
 namespace ECS.Humans
 {
@@ -17,7 +18,7 @@ namespace ECS.Humans
         [SerializeField, Min(0f)] private float thirstPerGameHour = 0.18f;
         [SerializeField, Min(0f)] private float fatiguePerGameHour = 0.08f;
         [SerializeField] private HumanResourcePool resources = new HumanResourcePool();
-        [SerializeField] private WorldResourceField worldResources = WorldResourceField.CreateStarterField();
+        [SerializeField] private WorldResourceField worldResources;
         [SerializeField] private SettlementModel settlement = new SettlementModel();
         [SerializeField] private TechnologyProgression technology = new TechnologyProgression();
 
@@ -40,9 +41,10 @@ namespace ECS.Humans
             if (restoredHumans != null) humans.AddRange(restoredHumans);
             if (restoredResources != null) resources = restoredResources;
             if (restoredWorldResources != null) worldResources = restoredWorldResources;
-            if (worldResources == null) worldResources = WorldResourceField.CreateStarterField();
+            if (worldResources == null) worldResources = WorldResourceField.CreateStarterField(GetSurfaceOrigin());
             if (restoredSettlement != null) settlement = restoredSettlement;
             if (settlement == null) settlement = new SettlementModel();
+            if (settlement.center == Vector3.zero) settlement.center = GetSurfaceOrigin();
             if (restoredTechnology != null) technology = restoredTechnology;
             if (technology == null) technology = new TechnologyProgression();
             previousTickGameSeconds = simulation != null && simulation.Clock != null
@@ -69,14 +71,16 @@ namespace ECS.Humans
                 return;
             }
 
+            Vector3 surfaceOrigin = GetSurfaceOrigin();
             if (createTwoFounders && humans.Count == 0)
             {
-                humans.Add(HumanAgent.CreateFounder(maleFounderName, BiologicalSex.Male, Vector3.zero, 1001));
-                humans.Add(HumanAgent.CreateFounder(femaleFounderName, BiologicalSex.Female, Vector3.zero, 2002));
+                humans.Add(HumanAgent.CreateFounder(maleFounderName, BiologicalSex.Male, surfaceOrigin, 1001));
+                humans.Add(HumanAgent.CreateFounder(femaleFounderName, BiologicalSex.Female, surfaceOrigin, 2002));
             }
 
-            if (worldResources == null) worldResources = WorldResourceField.CreateStarterField();
+            if (worldResources == null) worldResources = WorldResourceField.CreateStarterField(surfaceOrigin);
             if (settlement == null) settlement = new SettlementModel();
+            if (settlement.center == Vector3.zero) settlement.center = surfaceOrigin;
             if (technology == null) technology = new TechnologyProgression();
             previousTickGameSeconds = simulation.Clock.ElapsedGameSeconds;
             simulation.Clock.Tick += OnSimulationTick;
@@ -134,6 +138,13 @@ namespace ECS.Humans
             settlement.AdvanceConstruction(gameHours, constructionWorkers);
             settlement.Produce(gameHours, resources);
             if (researchPoints > 0f) technology.AddResearchPoints(researchPoints);
+        }
+
+        private Vector3 GetSurfaceOrigin()
+        {
+            PlanetMeshGenerator planet = FindFirstObjectByType<PlanetMeshGenerator>();
+            float radius = planet != null ? planet.PlanetRadius : 1000f;
+            return new Vector3(0f, radius, 0f);
         }
 
         private void OnDestroy()
