@@ -31,6 +31,11 @@ namespace ECS.Humans
             simulation.Clock.Tick += OnSimulationTick;
         }
 
+        public void ResetTimeBaseline(double elapsedGameSeconds)
+        {
+            previousTickGameSeconds = elapsedGameSeconds;
+        }
+
         private void OnSimulationTick(long tick, double elapsedGameSeconds)
         {
             double delta = Math.Max(0d, elapsedGameSeconds - previousTickGameSeconds);
