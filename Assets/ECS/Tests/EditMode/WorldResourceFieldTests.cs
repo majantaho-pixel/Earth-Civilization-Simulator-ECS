@@ -56,6 +56,15 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void StarterResourcesArePlacedRelativeToSurfaceOrigin()
+        {
+            Vector3 origin = new Vector3(0f, 1000f, 0f);
+            var field = WorldResourceField.CreateStarterField(origin);
+            Assert.AreEqual(origin + new Vector3(8f, 0f, 3f), field.Nodes[0].position);
+            Assert.AreEqual(origin + new Vector3(-7f, 0f, 4f), field.Nodes[1].position);
+        }
+
+        [Test]
         public void RejectsInvalidHarvestAndTime()
         {
             var node = new WorldResourceNode();
