@@ -86,6 +86,10 @@ namespace ECS.Humans
             actionExecutor.RegenerateResources(resources, gameHours);
             worldResources.Regenerate(gameHours);
 
+            if (settlement.activeProject == null && humans.Count >= 2)
+                settlement.TryStartRecommendedProject(humans.Count, resources, out _);
+
+            bool needsStarterWood = settlement.BuildingCount(SettlementBuildingKind.Shelter) == 0 && resources.wood < 12f;
             int constructionWorkers = 0;
             for (int i = 0; i < humans.Count; i++)
             {
@@ -96,7 +100,7 @@ namespace ECS.Humans
                 human.needs.hunger = Mathf.Clamp(human.needs.hunger + hungerPerGameHour * gameHours, 0f, 100f);
                 human.needs.thirst = Mathf.Clamp(human.needs.thirst + thirstPerGameHour * gameHours, 0f, 100f);
                 human.needs.fatigue = Mathf.Clamp(human.needs.fatigue + fatiguePerGameHour * gameHours, 0f, 100f);
-                human.currentActivity = planner.ChooseActivity(human);
+                human.currentActivity = needsStarterWood ? HumanActivity.Gather : planner.ChooseActivity(human);
                 if (settlement.activeProject != null && human.needs.hunger < 65f &&
                     human.needs.thirst < 65f && human.needs.fatigue < 70f && human.health > 50f)
                 {
