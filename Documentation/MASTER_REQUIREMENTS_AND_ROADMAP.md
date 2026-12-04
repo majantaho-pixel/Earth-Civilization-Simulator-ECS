@@ -52,7 +52,7 @@ Realistic, scalable 3D presentation. Low/Medium/High/Ultra presets. Target 30 FP
 14. Android profiling, graphics presets, thermal/battery tests and release packaging.
 15. Settlement market, treasury, price formation and trade transactions.
 16. First-person player embodiment, touch controls, teleportation, direct conversation, work participation and NPC knowledge exchange.
-17. Deeper social cognition, persistent relationships, evidence-based knowledge graphs, natural dialogue and collaborative research.
+17. Deeper social cognition: persistent trust/familiarity/respect relationships, bounded autobiographical memories, social goals, state-grounded dialogue and recorded cooperation/knowledge exchange. Advanced generative dialogue and semantic knowledge graphs remain future work.
 
 ## Acceptance gates
 A phase is not complete merely because files exist. It must compile in the specified Unity editor, pass its tests, be integrated in a sample scene, and have documented limitations. Android-specific claims require device builds and profiling. Features that are only data models or scoring prototypes must be labelled as such.
