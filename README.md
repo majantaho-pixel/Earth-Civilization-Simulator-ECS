@@ -13,10 +13,11 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 3 biome vocabulary and first-pass deterministic classifier
 - [x] Phase 4 initial human identity/needs model and utility-AI scoring prototype
 - [x] Phase 5 abstract survival action execution and finite starter resource pool
+- [x] Phase 6 basic pair formation, pregnancy timer and child registration prototype
 - [ ] Unity editor compilation and test execution
 - [ ] Earth-authentic land/ocean geography, rivers, terrain streaming and materials
 - [ ] Human movement, spatial perception, physical resource interaction and animations
-- [ ] Births, families, learning, population aggregation and civilization systems
+- [ ] Multi-generation family systems, genetics, learning, population aggregation and civilization systems
 - [ ] Economy, technology, government, God Mode, Human Mode and wildlife
 - [ ] Save/load, Android profiling, APK/AAB release validation
 
@@ -69,3 +70,4 @@ At 1×, one real-world day advances exactly one in-game year of 365 days. The cl
 - [Phase 3 — Biomes](Documentation/PHASE_3_BIOMES.md)
 - [Phase 4 — Human AI foundation](Documentation/PHASE_4_HUMAN_AI_FOUNDATION.md)
 - [Phase 5 — Human action execution](Documentation/PHASE_5_HUMAN_ACTION_EXECUTION.md)
+- [Phase 6 — Family and births](Documentation/PHASE_6_FAMILY_AND_BIRTHS.md)
