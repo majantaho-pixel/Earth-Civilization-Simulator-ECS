@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace ECS.Humans
 {
-    public enum HumanSocialGoalType { BuildTrust, LearnKnowledge, Cooperate, CollaborateResearch, FormCommunity }
+    public enum HumanSocialGoalType { BuildTrust, LearnKnowledge, Cooperate, CollaborateResearch }
 
     [Serializable]
     public sealed class HumanSocialRelationship
@@ -88,10 +88,10 @@ namespace ECS.Humans
             EnsureState(listener);
             HumanSocialRelationship relationship = GetRelationship(speaker, listener.id, true);
 
-            for (int i = 0; i < listener.knownFacts.Count; i++)
+            for (int i = 0; i < speaker.knownFacts.Count; i++)
             {
-                string fact = listener.knownFacts[i];
-                if (!string.IsNullOrWhiteSpace(fact) && !speaker.knownFacts.Contains(fact))
+                string fact = speaker.knownFacts[i];
+                if (!string.IsNullOrWhiteSpace(fact) && !listener.knownFacts.Contains(fact))
                     return "I have learned something you may not know: " + fact;
             }
 
@@ -187,7 +187,8 @@ namespace ECS.Humans
         private void AddMemory(HumanAgent owner, string otherId, string summary, double day)
         {
             for (int i = 0; i < owner.socialMemories.Count; i++)
-                if (owner.socialMemories[i].otherAgentId == otherId && owner.socialMemories[i].summary == summary)
+                if (owner.socialMemories[i].otherAgentId == otherId && owner.socialMemories[i].summary == summary &&
+                    Math.Abs(owner.socialMemories[i].simulationDay - day) < 0.01d)
                     return;
             owner.socialMemories.Add(new HumanSocialMemory
             {
