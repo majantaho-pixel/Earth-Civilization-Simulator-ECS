@@ -9,12 +9,13 @@ namespace ECS.Humans
     [Serializable]
     public sealed class HumanWorldSaveData
     {
-        public int formatVersion = 2;
+        public int formatVersion = 3;
         public double elapsedGameSeconds;
         public float speedMultiplier = 1f;
         public List<HumanAgent> humans = new List<HumanAgent>();
         public HumanResourcePool resources = new HumanResourcePool();
         public WorldResourceField worldResources;
+        public SettlementModel settlement;
     }
 
     /// <summary>
@@ -70,10 +71,11 @@ namespace ECS.Humans
                 {
                     elapsedGameSeconds = simulation.Clock.ElapsedGameSeconds,
                     speedMultiplier = simulation.Clock.SpeedMultiplier,
-                    formatVersion = 2,
+                    formatVersion = 3,
                     humans = new List<HumanAgent>(population.Humans),
                     resources = population.Resources,
-                    worldResources = population.WorldResources
+                    worldResources = population.WorldResources,
+                    settlement = population.Settlement
                 };
 
                 string json = JsonUtility.ToJson(data, true);
@@ -105,11 +107,11 @@ namespace ECS.Humans
             {
                 string json = File.ReadAllText(SavePath);
                 HumanWorldSaveData data = JsonUtility.FromJson<HumanWorldSaveData>(json);
-                if (data == null || (data.formatVersion != 1 && data.formatVersion != 2))
+                if (data == null || (data.formatVersion != 1 && data.formatVersion != 2 && data.formatVersion != 3))
                     throw new InvalidDataException("Unsupported or empty save format.");
 
                 simulation.Clock.RestoreState(data.elapsedGameSeconds, data.speedMultiplier);
-                population.RestorePopulation(data.humans, data.resources, data.worldResources);
+                population.RestorePopulation(data.humans, data.resources, data.worldResources, data.settlement);
                 if (familySystem != null)
                     familySystem.ResetTimeBaseline(simulation.Clock.ElapsedGameSeconds);
 
