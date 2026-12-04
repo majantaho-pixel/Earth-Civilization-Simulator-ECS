@@ -26,6 +26,16 @@ namespace ECS.Humans
         private const float SocialRecoveryPerHour = 14f;
         private const float WoodGatherPerHour = 2f;
 
+        public void RegenerateResources(HumanResourcePool resources, float gameHours)
+        {
+            if (resources == null) throw new ArgumentNullException(nameof(resources));
+            if (float.IsNaN(gameHours) || float.IsInfinity(gameHours) || gameHours < 0f)
+                throw new ArgumentOutOfRangeException(nameof(gameHours));
+
+            resources.food = Mathf.Clamp(resources.food + 0.03f * gameHours, 0f, resources.foodCapacity);
+            resources.water = Mathf.Clamp(resources.water + 0.05f * gameHours, 0f, resources.waterCapacity);
+        }
+
         public void Execute(HumanAgent human, HumanResourcePool resources, float gameHours)
         {
             if (human == null) throw new ArgumentNullException(nameof(human));
@@ -57,9 +67,6 @@ namespace ECS.Humans
                     resources.wood += WoodGatherPerHour * gameHours * (0.5f + human.personality.industriousness);
                     break;
             }
-
-            resources.food = Mathf.Min(resources.foodCapacity, resources.food + 0.03f * gameHours);
-            resources.water = Mathf.Min(resources.waterCapacity, resources.water + 0.05f * gameHours);
 
             if (needs.hunger > 85f || needs.thirst > 85f)
                 human.health = Mathf.Max(0f, human.health - 2f * gameHours);
