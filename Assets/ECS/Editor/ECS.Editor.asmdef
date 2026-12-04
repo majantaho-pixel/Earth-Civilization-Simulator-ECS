@@ -1,0 +1,14 @@
+{
+  "name": "ECS.Editor",
+  "rootNamespace": "ECS.EditorTools",
+  "references": ["ECS.Core", "ECS.Planet", "ECS.Camera", "ECS.Humans"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
