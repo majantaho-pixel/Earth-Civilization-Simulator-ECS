@@ -43,6 +43,8 @@ namespace ECS.Tests
             var male = Adult("father", BiologicalSex.Male);
             female.partnerId = male.id;
             male.partnerId = female.id;
+            female.genetics = new HumanGenetics { stature = 0.2f, strength = 0.3f, resilience = 0.4f, fertility = 0.5f, generation = 2 };
+            male.genetics = new HumanGenetics { stature = 0.8f, strength = 0.7f, resilience = 0.6f, fertility = 0.5f, generation = 3 };
             female.pregnancyDaysRemaining = 1f;
             var humans = new List<HumanAgent> { female, male };
 
@@ -54,6 +56,9 @@ namespace ECS.Tests
             Assert.AreEqual(male.id, humans[2].fatherId);
             Assert.AreEqual(0f, humans[2].ageYears);
             Assert.AreEqual(0f, female.daysSinceLastBirth);
+            Assert.AreEqual(4, humans[2].genetics.generation);
+            Assert.That(humans[2].genetics.stature, Is.InRange(0.46f, 0.54f));
+            Assert.That(humans[2].genetics.strength, Is.InRange(0.46f, 0.54f));
         }
     }
 }
