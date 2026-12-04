@@ -47,6 +47,7 @@ namespace ECS.Humans
             {
                 HumanAgent human = humans[i];
                 if (human == null || string.IsNullOrEmpty(human.id)) continue;
+                if (human.isPlayerControlled) continue;
                 aliveIds.Add(human.id);
                 GameObject visual;
                 if (!humanObjects.TryGetValue(human.id, out visual))
