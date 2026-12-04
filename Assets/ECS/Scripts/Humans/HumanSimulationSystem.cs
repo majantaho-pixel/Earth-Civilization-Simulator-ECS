@@ -13,6 +13,7 @@ namespace ECS.Humans
         [SerializeField] private SimulationDriver simulation;
         [SerializeField] private SocialCognitionSystem socialCognition;
         [SerializeField] private AdvancedWorldSimulationSystem advancedWorld;
+        [SerializeField] private WorldControlSystem worldControls;
         [SerializeField] private bool createTwoFounders = true;
         [SerializeField] private string maleFounderName = "Manu";
         [SerializeField] private string femaleFounderName = "Ira";
@@ -107,6 +108,7 @@ namespace ECS.Humans
 
             planetGenerator = FindFirstObjectByType<PlanetMeshGenerator>();
             if (advancedWorld == null) advancedWorld = FindFirstObjectByType<AdvancedWorldSimulationSystem>();
+            if (worldControls == null) worldControls = FindFirstObjectByType<WorldControlSystem>();
             Vector3 surfaceOrigin = GetSurfaceOrigin();
             if (createTwoFounders && humans.Count == 0)
             {
@@ -136,7 +138,8 @@ namespace ECS.Humans
             actionExecutor.RegenerateResources(resources, resourceHours);
             worldResources.Regenerate(resourceHours);
 
-            if (settlement.activeProject == null && humans.Count >= 2)
+            bool godModeActive = worldControls != null && worldControls.Mode == WorldControlMode.GodMode;
+            if (!godModeActive && settlement.activeProject == null && humans.Count >= 2)
                 settlement.TryStartRecommendedProject(humans.Count, resources, out _);
 
             float nextBuildingWood = settlement.activeProject == null ? settlement.GetRecommendedWoodRequirement(humans.Count) : -1f;
