@@ -45,7 +45,7 @@ namespace ECS.Humans
     public sealed class WorldResourceField
     {
         [SerializeField] private List<WorldResourceNode> nodes = new List<WorldResourceNode>();
-        public IReadOnlyList<WorldResourceNode> Nodes => nodes;
+        public IReadOnlyList<WorldResourceNode> Nodes { get { EnsureNodes(); return nodes; } }
 
         public WorldResourceField() { }
 
@@ -56,6 +56,7 @@ namespace ECS.Humans
 
         public void Add(WorldResourceNode node)
         {
+            EnsureNodes();
             if (node == null) throw new ArgumentNullException(nameof(node));
             if (string.IsNullOrWhiteSpace(node.id)) throw new ArgumentException("Resource node ID is required.");
             if (nodes.Exists(existing => existing.id == node.id))
@@ -65,6 +66,7 @@ namespace ECS.Humans
 
         public WorldResourceNode FindNearest(WorldResourceKind kind, Vector3 position, float maxDistance)
         {
+            EnsureNodes();
             if (float.IsNaN(maxDistance) || float.IsInfinity(maxDistance) || maxDistance < 0f)
                 throw new ArgumentOutOfRangeException(nameof(maxDistance));
             WorldResourceNode best = null;
@@ -85,8 +87,14 @@ namespace ECS.Humans
 
         public void Regenerate(float gameHours)
         {
+            EnsureNodes();
             for (int i = 0; i < nodes.Count; i++)
                 if (nodes[i] != null) nodes[i].Regenerate(gameHours);
+        }
+
+        private void EnsureNodes()
+        {
+            if (nodes == null) nodes = new List<WorldResourceNode>();
         }
 
         public static WorldResourceField CreateStarterField()
