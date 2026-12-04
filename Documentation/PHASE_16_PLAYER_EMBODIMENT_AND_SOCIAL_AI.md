@@ -14,6 +14,7 @@ The player is a persistent human resident of the simulation, not a detached came
 - Movement input uses a short SmoothDamp response to avoid abrupt starts/stops; Android targets 60 FPS as a requested frame rate (not a guaranteed device frame rate).
 - First-person mode hides the observer command panel and disables its tap-to-move handler, preventing the world HUD from covering or misreading joystick input. Dialogue feedback is positioned above the movement/action controls.
 - Sensitivity and speed changes are written to PlayerPrefs when the app pauses, quits or the controller is destroyed, not on every slider-drag frame.
+- Placeholder human/resource/building visuals are synchronized at a configurable 0.12-second interval rather than every rendered frame to reduce mobile CPU overhead.
 - E: speak with the nearest person in interaction range.
 - F: join the nearby person's current work activity.
 
