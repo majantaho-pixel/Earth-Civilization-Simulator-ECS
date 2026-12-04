@@ -50,7 +50,7 @@ namespace ECS.Humans
 
         public string ActiveResearchId => activeResearchId;
         public CivilizationEra CurrentEra => currentEra;
-        public IReadOnlyList<TechnologyProgressRecord> Records => progressRecords;
+        public IReadOnlyList<TechnologyProgressRecord> Records { get { EnsureRecords(); return progressRecords; } }
 
         public bool IsCompleted(string id)
         {
@@ -90,6 +90,7 @@ namespace ECS.Humans
             }
 
             resources.wood -= definition.WoodCost;
+            EnsureRecords();
             progressRecords.Add(new TechnologyProgressRecord { technologyId = id });
             activeResearchId = id;
             return true;
@@ -157,10 +158,16 @@ namespace ECS.Humans
 
         private TechnologyProgressRecord FindRecord(string id)
         {
+            EnsureRecords();
             for (int i = 0; i < progressRecords.Count; i++)
                 if (progressRecords[i] != null && progressRecords[i].technologyId == id)
                     return progressRecords[i];
             return null;
+        }
+
+        private void EnsureRecords()
+        {
+            if (progressRecords == null) progressRecords = new List<TechnologyProgressRecord>();
         }
 
         private static TechnologyDefinition[] BuildCatalog()
