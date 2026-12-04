@@ -60,6 +60,80 @@ for path in asmdef_files:
 if not asmdef_files:
     fail("No assembly definitions were found under Assets")
 
+# Lightweight C# delimiter validation. This catches truncated edits and unmatched
+# braces/parentheses/brackets without pretending to replace the Unity compiler.
+def validate_csharp_delimiters(path):
+    source = path.read_text(encoding="utf-8")
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    state = "code"
+    i = 0
+    line = 1
+    while i < len(source):
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < len(source) else ""
+        if ch == "\\n":
+            line += 1
+            if state == "line_comment":
+                state = "code"
+            if state == "string":
+                fail(f"Unterminated string literal at {path.relative_to(ROOT)}:{line - 1}")
+                state = "code"
+            i += 1
+            continue
+        if state == "line_comment":
+            i += 1
+            continue
+        if state == "block_comment":
+            if ch == "*" and nxt == "/":
+                state = "code"
+                i += 2
+            else:
+                i += 1
+            continue
+        if state in ("string", "char"):
+            if ch == "\\\\":
+                i += 2
+                continue
+            if (state == "string" and ch == '"') or (state == "char" and ch == "'"):
+                state = "code"
+            i += 1
+            continue
+        if ch == "/" and nxt == "/":
+            state = "line_comment"
+            i += 2
+            continue
+        if ch == "/" and nxt == "*":
+            state = "block_comment"
+            i += 2
+            continue
+        if ch == '"':
+            state = "string"
+            i += 1
+            continue
+        if ch == "'":
+            state = "char"
+            i += 1
+            continue
+        if ch in "([{":
+            stack.append((ch, line))
+        elif ch in ")]}":
+            if not stack or stack[-1][0] != pairs[ch]:
+                fail(f"Unmatched {ch} in {path.relative_to(ROOT)}:{line}")
+            else:
+                stack.pop()
+        i += 1
+    if state == "block_comment":
+        fail(f"Unterminated block comment in {path.relative_to(ROOT)}")
+    if state in ("string", "char"):
+        fail(f"Unterminated literal in {path.relative_to(ROOT)}")
+    for opening, opening_line in stack:
+        fail(f"Unclosed {opening} in {path.relative_to(ROOT)}:{opening_line}")
+
+cs_files = list((ROOT / "Assets").rglob("*.cs"))
+for path in cs_files:
+    validate_csharp_delimiters(path)
+
 # Cross-check the automated Unity workflows against real project entry points.
 android_workflow = ROOT / ".github" / "workflows" / "android-apk.yml"
 build_entry = ROOT / "Assets" / "ECS" / "Editor" / "ECSAndroidBuild.cs"
@@ -100,6 +174,7 @@ if errors:
 print("PROJECT VALIDATION PASSED")
 print(f"Unity project version: {(version_path.read_text(encoding='utf-8').strip())}")
 print(f"Assembly definitions checked: {len(asmdef_files)}")
+print(f"C# source files delimiter-checked: {len(cs_files)}")
 print("Required package manifest entries are present.")
 print("Android workflow, APK output path, and EditMode runner wiring are consistent.")
 if not (ROOT / "ProjectSettings" / "GraphicsSettings.asset").exists():
