@@ -415,6 +415,8 @@ namespace ECS.Humans
         private ExtendedWorldState state;
 
         public ExtendedWorldState State => state;
+        public float ResourceMultiplier => state != null && state.worldEdits != null
+            ? Mathf.Clamp(state.worldEdits.resourceMultiplier, 0f, 10f) : 1f;
 
         private void Start()
         {
