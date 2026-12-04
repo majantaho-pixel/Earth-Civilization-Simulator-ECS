@@ -24,12 +24,20 @@ namespace ECS.Tests
             HumanConversationSystem conversations = Object.FindFirstObjectByType<HumanConversationSystem>();
             FirstPersonPlayerController player = Object.FindFirstObjectByType<FirstPersonPlayerController>();
             WorldControlHud hud = Object.FindFirstObjectByType<WorldControlHud>();
+            AdvancedWorldSimulationSystem advancedWorld = Object.FindFirstObjectByType<AdvancedWorldSimulationSystem>();
+            HumanSaveSystem saves = Object.FindFirstObjectByType<HumanSaveSystem>();
 
             Assert.NotNull(population, "Population system was not created.");
             Assert.NotNull(social, "Social cognition system was not created.");
             Assert.NotNull(conversations, "Conversation system was not created.");
             Assert.NotNull(player, "First-person player controller was not created.");
             Assert.NotNull(hud, "World control HUD was not created.");
+            Assert.NotNull(advancedWorld, "Advanced world simulation was not created.");
+            Assert.NotNull(saves, "Local save system was not created.");
+
+            var advancedSerialized = new SerializedObject(advancedWorld);
+            Assert.AreSame(population, advancedSerialized.FindProperty("population").objectReferenceValue);
+            Assert.AreSame(saves, advancedSerialized.FindProperty("saveSystem").objectReferenceValue);
 
             var populationSerialized = new SerializedObject(population);
             Assert.AreSame(social, populationSerialized.FindProperty("socialCognition").objectReferenceValue);
