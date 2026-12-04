@@ -7,6 +7,7 @@ namespace ECS.Humans
     {
         [SerializeField] private WorldControlSystem controls;
         [SerializeField] private HumanSimulationSystem population;
+        private string renameInput = string.Empty;
 
         private void Start()
         {
@@ -73,6 +74,17 @@ namespace ECS.Humans
             if (controls.Mode == WorldControlMode.GodMode)
             {
                 GUILayout.Label("God Mode");
+                renameInput = GUILayout.TextField(renameInput);
+                if (GUILayout.Button("Rename selected human"))
+                {
+                    if (controls.RenameSelected(renameInput)) renameInput = string.Empty;
+                }
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Spawn Male"))
+                    controls.SpawnHuman("Settler " + (population.Humans.Count + 1), BiologicalSex.Male);
+                if (GUILayout.Button("Spawn Female"))
+                    controls.SpawnHuman("Settler " + (population.Humans.Count + 1), BiologicalSex.Female);
+                GUILayout.EndHorizontal();
                 if (GUILayout.Button("Grant +100 food / water / wood"))
                     controls.GrantResources(100f, 100f, 100f);
                 if (GUILayout.Button("Restore selected human needs"))
