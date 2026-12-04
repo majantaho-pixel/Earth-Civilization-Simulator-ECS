@@ -456,8 +456,8 @@ namespace ECS.Humans
                 };
                 ecosystem.Advance((float)deltaDays);
                 state.wildlife = ecosystem.species;
-                state.pollution = Mathf.Clamp(state.pollution, 0f, 100f);
-                state.temperatureAnomaly = Mathf.Clamp(state.temperatureAnomaly, -20f, 20f);
+                state.pollution = ecosystem.pollution;
+                state.temperatureAnomaly = ecosystem.temperatureAnomaly;
             }
 
             knowledgeAccumulatorSeconds += deltaSeconds;
