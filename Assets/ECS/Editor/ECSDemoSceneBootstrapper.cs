@@ -29,6 +29,12 @@ namespace ECS.EditorTools
                 SettingsFolder + "/ECS_PlanetSettings.asset");
             Material planetMaterial = LoadOrCreateMaterial(
                 MaterialsFolder + "/ECS_PlanetSurface.mat");
+            Shader vertexColorShader = Shader.Find("ECS/PlanetVertexColor");
+            if (vertexColorShader != null && planetMaterial.shader != vertexColorShader)
+            {
+                planetMaterial.shader = vertexColorShader;
+                EditorUtility.SetDirty(planetMaterial);
+            }
 
             var planetSettingsObject = new SerializedObject(planetSettings);
             planetSettingsObject.FindProperty("surfaceMaterial").objectReferenceValue = planetMaterial;
