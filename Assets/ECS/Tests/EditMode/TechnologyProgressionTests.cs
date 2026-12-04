@@ -23,6 +23,7 @@ namespace ECS.Tests
             Assert.IsFalse(string.IsNullOrEmpty(reason));
             Assert.IsFalse(tech.TryBeginResearch("stone_tools", 1, resources, out reason));
             Assert.IsTrue(tech.TryBeginResearch("stone_tools", 2, resources, out reason));
+            Assert.IsFalse(tech.TryBeginResearch("basic_shelter", 2, resources, out reason));
         }
 
         [Test]
