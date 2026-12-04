@@ -15,7 +15,7 @@ namespace ECS.Humans
             if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
         }
 
-        private readonly Rect panelRect = new Rect(12f, 12f, 280f, 330f);
+        private readonly Rect panelRect = new Rect(12f, 12f, 280f, 450f);
 
         private void Update()
         {
