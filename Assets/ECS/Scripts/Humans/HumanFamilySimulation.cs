@@ -35,7 +35,7 @@ namespace ECS.Humans
                     female.pregnancyDaysRemaining = Mathf.Max(0f, female.pregnancyDaysRemaining - gameDays);
                     if (female.pregnancyDaysRemaining <= 0f)
                     {
-                        HumanAgent newborn = CreateNewborn(female, FindById(humans, female.partnerId), tick, births.Count);
+                        HumanAgent newborn = CreateNewborn(female, FindById(humans, female.partnerId), tick, humans.Count + births.Count);
                         births.Add(newborn);
                         female.daysSinceLastBirth = 0f;
                     }
