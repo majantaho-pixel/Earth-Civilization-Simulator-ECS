@@ -37,6 +37,17 @@ namespace ECS.Core
             SpeedMultiplier = multiplier;
         }
 
+        public void RestoreState(double restoredElapsedGameSeconds, float restoredSpeedMultiplier)
+        {
+            if (double.IsNaN(restoredElapsedGameSeconds) || double.IsInfinity(restoredElapsedGameSeconds) || restoredElapsedGameSeconds < 0d)
+                throw new ArgumentOutOfRangeException(nameof(restoredElapsedGameSeconds));
+
+            SetSpeedMultiplier(restoredSpeedMultiplier);
+            elapsedGameSeconds = restoredElapsedGameSeconds;
+            tickAccumulator = restoredElapsedGameSeconds % tickInterval;
+            TotalTicks = (long)Math.Floor(restoredElapsedGameSeconds / tickInterval);
+        }
+
         public void Advance(double realDeltaSeconds)
         {
             if (double.IsNaN(realDeltaSeconds) || double.IsInfinity(realDeltaSeconds) || realDeltaSeconds < 0d)
