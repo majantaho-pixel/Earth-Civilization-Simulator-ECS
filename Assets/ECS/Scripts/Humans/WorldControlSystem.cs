@@ -30,7 +30,7 @@ namespace ECS.Humans
 
         public void SetSpeed(float multiplier)
         {
-            if (simulation == null) return;
+            if (simulation == null || float.IsNaN(multiplier) || float.IsInfinity(multiplier) || multiplier < 0f) return;
             simulation.SetSimulationSpeed(multiplier);
             if (multiplier > 0f) speedBeforePause = multiplier;
         }
