@@ -29,6 +29,11 @@ namespace ECS.Humans
         private bool firstPerson;
         private Transform leftHand;
         private Transform rightHand;
+        private Vector2 mobileMove;
+        private Vector2 mobileLook;
+        private int moveTouchId = -1;
+        private int lookTouchId = -1;
+        private bool jumpRequested;
 
         public bool IsFirstPerson { get { return firstPerson; } }
         public HumanAgent PlayerAgent { get { return playerAgent; } }
@@ -70,6 +75,7 @@ namespace ECS.Humans
             if (Input.GetKeyDown(KeyCode.V)) SetFirstPerson(!firstPerson);
             if (!firstPerson) return;
 
+            ReadTouchControls();
             Look();
             Move();
             if (Input.GetKeyDown(KeyCode.T)) TeleportToPointer();
@@ -108,10 +114,44 @@ namespace ECS.Humans
             return true;
         }
 
+        private void ReadTouchControls()
+        {
+            mobileMove = Vector2.zero;
+            mobileLook = Vector2.zero;
+            if (Input.touchCount == 0) { moveTouchId = -1; lookTouchId = -1; return; }
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                Touch touch = Input.GetTouch(i);
+                if (touch.phase == TouchPhase.Began)
+                {
+                    if (touch.position.x < Screen.width * 0.45f && moveTouchId < 0) moveTouchId = touch.fingerId;
+                    else if (touch.position.x >= Screen.width * 0.45f && lookTouchId < 0) lookTouchId = touch.fingerId;
+                }
+                if (touch.fingerId == moveTouchId && touch.phase != TouchPhase.Ended && touch.phase != TouchPhase.Canceled)
+                {
+                    Vector2 origin = new Vector2(Screen.width * 0.18f, Screen.height * 0.2f);
+                    mobileMove = Vector2.ClampMagnitude((touch.position - origin) / 100f, 1f);
+                }
+                if (touch.fingerId == lookTouchId && touch.phase == TouchPhase.Moved)
+                    mobileLook = touch.deltaPosition * 0.12f;
+                if (touch.fingerId == moveTouchId && (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)) moveTouchId = -1;
+                if (touch.fingerId == lookTouchId && (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)) lookTouchId = -1;
+            }
+        }
+
+        private void OnGUI()
+        {
+            if (!firstPerson) return;
+            GUI.Label(new Rect(18, Screen.height - 58, 230, 32), "Left: Move   Right: Look");
+            if (GUI.Button(new Rect(Screen.width - 112, Screen.height - 150, 94, 42), "JUMP")) jumpRequested = true;
+            if (GUI.Button(new Rect(Screen.width - 112, Screen.height - 100, 94, 42), "TELEPORT")) TeleportToPointer();
+        }
+
         private void Look()
         {
-            yaw += Input.GetAxis("Mouse X") * lookSensitivity;
-            pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * lookSensitivity, -85f, 85f);
+            yaw += (Input.GetAxis("Mouse X") + mobileLook.x) * lookSensitivity;
+            pitch = Mathf.Clamp(pitch - (Input.GetAxis("Mouse Y") + mobileLook.y) * lookSensitivity, -85f, 85f);
+            mobileLook = Vector2.zero;
         }
 
         private void Move()
@@ -120,14 +160,15 @@ namespace ECS.Humans
             Quaternion viewRotation = Quaternion.AngleAxis(yaw, radialUp);
             Vector3 forward = Vector3.ProjectOnPlane(viewRotation * Vector3.forward, radialUp).normalized;
             Vector3 right = Vector3.Cross(radialUp, forward).normalized;
-            Vector3 input = Vector3.ClampMagnitude(forward * Input.GetAxisRaw("Vertical") + right * Input.GetAxisRaw("Horizontal"), 1f);
+            Vector3 input = Vector3.ClampMagnitude(forward * (Input.GetAxisRaw("Vertical") + mobileMove.y) + right * (Input.GetAxisRaw("Horizontal") + mobileMove.x), 1f);
             Vector3 next = transform.position + input * walkSpeed * Time.deltaTime;
             Vector3 direction = next.normalized;
             Vector3 surface = planet.GetSurfacePoint(direction, 0.5f);
             float currentHeight = Mathf.Max(0f, Vector3.Dot(transform.position - planet.GetSurfacePoint(transform.position.normalized, 0.5f), radialUp));
             bool grounded = currentHeight <= 0.08f;
             if (grounded && verticalSpeed < 0f) verticalSpeed = 0f;
-            if (grounded && Input.GetKeyDown(KeyCode.Space)) verticalSpeed = jumpSpeed;
+            if (grounded && (Input.GetKeyDown(KeyCode.Space) || jumpRequested)) verticalSpeed = jumpSpeed;
+            jumpRequested = false;
             verticalSpeed -= gravity * Time.deltaTime;
             float nextHeight = Mathf.Max(0f, currentHeight + verticalSpeed * Time.deltaTime);
             if (nextHeight <= 0f) verticalSpeed = 0f;
