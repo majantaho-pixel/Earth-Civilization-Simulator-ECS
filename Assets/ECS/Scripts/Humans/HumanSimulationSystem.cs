@@ -5,8 +5,9 @@ using ECS.Core;
 namespace ECS.Humans
 {
     /// <summary>
-    /// Tick-driven first human simulation slice. Models needs and decisions; it does not yet
-    /// animate, pathfind, gather world resources, reproduce or construct physical objects.
+    /// Tick-driven starter population loop. Needs, decisions and abstract camp-stock actions
+    /// execute here. There is not yet spatial perception, movement, physical gathering,
+    /// reproduction, family simulation, animation or construction.
     /// </summary>
     public sealed class HumanSimulationSystem : MonoBehaviour
     {
@@ -17,12 +18,15 @@ namespace ECS.Humans
         [SerializeField, Min(0f)] private float hungerPerGameHour = 0.12f;
         [SerializeField, Min(0f)] private float thirstPerGameHour = 0.18f;
         [SerializeField, Min(0f)] private float fatiguePerGameHour = 0.08f;
+        [SerializeField] private HumanResourcePool resources = new HumanResourcePool();
 
         private readonly List<HumanAgent> humans = new List<HumanAgent>();
         private readonly UtilityAiPlanner planner = new UtilityAiPlanner();
+        private readonly HumanActionExecutor actionExecutor = new HumanActionExecutor();
         private double previousTickGameSeconds;
 
         public IReadOnlyList<HumanAgent> Humans => humans;
+        public HumanResourcePool Resources => resources;
 
         private void Start()
         {
@@ -42,6 +46,7 @@ namespace ECS.Humans
                 humans.Add(HumanAgent.CreateFounder(femaleFounderName, BiologicalSex.Female, Vector3.zero, 2002));
             }
 
+            previousTickGameSeconds = simulation.Clock.ElapsedGameSeconds;
             simulation.Clock.Tick += OnSimulationTick;
         }
 
@@ -58,10 +63,11 @@ namespace ECS.Humans
                 if (human.health <= 0f) continue;
 
                 human.ageYears += gameYears;
-                human.needs.hunger = Mathf.Clamp(human.needs.hunger + hungerPerGameHour, 0f, 100f);
-                human.needs.thirst = Mathf.Clamp(human.needs.thirst + thirstPerGameHour, 0f, 100f);
-                human.needs.fatigue = Mathf.Clamp(human.needs.fatigue + fatiguePerGameHour, 0f, 100f);
+                human.needs.hunger = Mathf.Clamp(human.needs.hunger + hungerPerGameHour * gameHours, 0f, 100f);
+                human.needs.thirst = Mathf.Clamp(human.needs.thirst + thirstPerGameHour * gameHours, 0f, 100f);
+                human.needs.fatigue = Mathf.Clamp(human.needs.fatigue + fatiguePerGameHour * gameHours, 0f, 100f);
                 human.currentActivity = planner.ChooseActivity(human);
+                actionExecutor.Execute(human, resources, gameHours);
             }
         }
 
