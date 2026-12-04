@@ -1,0 +1,304 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ECS.Humans
+{
+    // Deterministic, offline simulation primitives for the next ECS delivery stages.
+    // These systems are intentionally data-oriented and can be scheduled from SimulationDriver.
+
+    [Serializable]
+    public sealed class WorldWaypoint
+    {
+        public string id;
+        public Vector3 position;
+        public bool traversable = true;
+        [Min(0.01f)] public float movementCost = 1f;
+    }
+
+    public static class SphericalPathfinder
+    {
+        // A* over caller-provided surface samples. Edges are only created between nearby samples,
+        // so callers control navigation resolution and can omit cliffs/water/blocked terrain.
+        public static List<Vector3> FindPath(IList<WorldWaypoint> nodes, int startIndex, int goalIndex,
+            float maximumEdgeDistance, float planetRadius)
+        {
+            if (nodes == null) throw new ArgumentNullException(nameof(nodes));
+            if (startIndex < 0 || startIndex >= nodes.Count || goalIndex < 0 || goalIndex >= nodes.Count)
+                throw new ArgumentOutOfRangeException("Path endpoint is outside the waypoint list.");
+            if (maximumEdgeDistance <= 0f || planetRadius <= 0f)
+                throw new ArgumentOutOfRangeException("Navigation distances must be positive.");
+            var path = new List<Vector3>();
+            if (!nodes[startIndex].traversable || !nodes[goalIndex].traversable) return path;
+
+            int count = nodes.Count;
+            var g = new float[count];
+            var parent = new int[count];
+            var closed = new bool[count];
+            for (int i = 0; i < count; i++) { g[i] = float.PositiveInfinity; parent[i] = -1; }
+            g[startIndex] = 0f;
+            for (int iteration = 0; iteration < count; iteration++)
+            {
+                int current = -1;
+                float best = float.PositiveInfinity;
+                for (int i = 0; i < count; i++)
+                {
+                    if (closed[i] || !nodes[i].traversable) continue;
+                    float score = g[i] + ArcDistance(nodes[i].position, nodes[goalIndex].position, planetRadius);
+                    if (score < best) { best = score; current = i; }
+                }
+                if (current < 0) break;
+                if (current == goalIndex) break;
+                closed[current] = true;
+                for (int next = 0; next < count; next++)
+                {
+                    if (closed[next] || next == current || !nodes[next].traversable) continue;
+                    float edge = ArcDistance(nodes[current].position, nodes[next].position, planetRadius);
+                    if (edge > maximumEdgeDistance) continue;
+                    float candidate = g[current] + edge * Mathf.Max(0.01f, nodes[next].movementCost);
+                    if (candidate < g[next]) { g[next] = candidate; parent[next] = current; }
+                }
+            }
+            if (startIndex != goalIndex && parent[goalIndex] < 0) return path;
+            int cursor = goalIndex;
+            while (cursor >= 0)
+            {
+                path.Add(nodes[cursor].position);
+                if (cursor == startIndex) break;
+                cursor = parent[cursor];
+            }
+            if (path.Count == 0 || cursor < 0) { path.Clear(); return path; }
+            path.Reverse();
+            return path;
+        }
+
+        public static float ArcDistance(Vector3 a, Vector3 b, float radius)
+        {
+            Vector3 na = a.normalized, nb = b.normalized;
+            return Mathf.Acos(Mathf.Clamp(Vector3.Dot(na, nb), -1f, 1f)) * radius;
+        }
+    }
+
+    public enum PlacementFailure { None, InvalidSurface, TooSteep, TooClose, OutsideBuildRadius, Water }
+    public static class BuildingPlacementValidator
+    {
+        public static PlacementFailure Validate(Vector3 candidate, Vector3 surfaceNormal,
+            IList<Vector3> existingBuildings, float minimumSpacing, float maximumSlopeDegrees,
+            float buildRadius, Vector3 settlementCenter, bool isWater)
+        {
+            if (isWater) return PlacementFailure.Water;
+            if (surfaceNormal.sqrMagnitude < 0.0001f) return PlacementFailure.InvalidSurface;
+            if (Vector3.Angle(surfaceNormal.normalized, candidate.normalized) > maximumSlopeDegrees)
+                return PlacementFailure.TooSteep;
+            if (Vector3.Distance(candidate, settlementCenter) > buildRadius)
+                return PlacementFailure.OutsideBuildRadius;
+            if (existingBuildings != null)
+                for (int i = 0; i < existingBuildings.Count; i++)
+                    if (Vector3.Distance(candidate, existingBuildings[i]) < minimumSpacing)
+                        return PlacementFailure.TooClose;
+            return PlacementFailure.None;
+        }
+    }
+
+    [Serializable]
+    public sealed class ProductionRecipe
+    {
+        public string id;
+        public string outputGood;
+        public float outputAmount = 1f;
+        public float workHours = 1f;
+        public List<GoodAmount> inputs = new List<GoodAmount>();
+    }
+
+    [Serializable]
+    public sealed class GoodAmount
+    {
+        public string good;
+        public float amount;
+    }
+
+    [Serializable]
+    public sealed class ProductionInventory
+    {
+        public List<GoodAmount> goods = new List<GoodAmount>();
+        public float treasury;
+        public float taxRate;
+        public float wagePerWorkerHour;
+        public float Get(string good) { GoodAmount x = Find(good); return x == null ? 0f : x.amount; }
+        public void Add(string good, float amount)
+        {
+            if (string.IsNullOrWhiteSpace(good) || amount < 0f || float.IsNaN(amount) || float.IsInfinity(amount))
+                throw new ArgumentOutOfRangeException(nameof(amount));
+            GoodAmount x = Find(good);
+            if (x == null) { x = new GoodAmount { good = good }; goods.Add(x); }
+            x.amount += amount;
+        }
+        public bool TryConsume(string good, float amount)
+        {
+            GoodAmount x = Find(good);
+            if (x == null || amount < 0f || x.amount + 0.0001f < amount) return false;
+            x.amount = Mathf.Max(0f, x.amount - amount); return true;
+        }
+        public bool Run(ProductionRecipe recipe, float workers, float availableHours)
+        {
+            if (recipe == null || workers <= 0f || availableHours <= 0f || recipe.workHours <= 0f) return false;
+            float batches = Mathf.Min(workers * availableHours / recipe.workHours, 100000f);
+            for (int i = 0; i < recipe.inputs.Count; i++)
+                batches = Mathf.Min(batches, Get(recipe.inputs[i].good) / Mathf.Max(0.0001f, recipe.inputs[i].amount));
+            if (batches <= 0f) return false;
+            for (int i = 0; i < recipe.inputs.Count; i++)
+                TryConsume(recipe.inputs[i].good, recipe.inputs[i].amount * batches);
+            Add(recipe.outputGood, recipe.outputAmount * batches);
+            float wages = workers * availableHours * Mathf.Max(0f, wagePerWorkerHour);
+            treasury -= wages;
+            treasury += wages * Mathf.Clamp01(taxRate);
+            return true;
+        }
+        private GoodAmount Find(string good)
+        {
+            if (goods == null) goods = new List<GoodAmount>();
+            return goods.Find(x => x != null && x.good == good);
+        }
+    }
+
+    public enum DiplomaticRelation { Neutral, Friendly, Allied, Tense, Hostile, War }
+    [Serializable]
+    public sealed class NationState
+    {
+        public string id;
+        public string name;
+        public string settlementId;
+        public float population;
+        public float treasury;
+        public float legitimacy = 0.5f;
+        public List<string> laws = new List<string>();
+    }
+    [Serializable]
+    public sealed class DiplomaticRecord
+    {
+        public string nationA;
+        public string nationB;
+        public DiplomaticRelation relation;
+        public float trust;
+        public int tradeTreaties;
+        public int borderIncidents;
+    }
+    [Serializable]
+    public sealed class GovernanceState
+    {
+        public List<NationState> nations = new List<NationState>();
+        public List<DiplomaticRecord> relations = new List<DiplomaticRecord>();
+        public bool SetRelation(string a, string b, DiplomaticRelation relation)
+        {
+            if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b) || a == b) return false;
+            if (relations == null) relations = new List<DiplomaticRecord>();
+            DiplomaticRecord record = relations.Find(x =>
+                (x.nationA == a && x.nationB == b) || (x.nationA == b && x.nationB == a));
+            if (record == null) { record = new DiplomaticRecord { nationA = a, nationB = b }; relations.Add(record); }
+            record.relation = relation; return true;
+        }
+    }
+
+    [Serializable]
+    public sealed class WildlifeSpecies
+    {
+        public string id;
+        public string name;
+        public float population;
+        public float carryingCapacity = 100f;
+        public float growthRate = 0.02f;
+        public float foodAvailability = 1f;
+        public float habitatQuality = 1f;
+        public float harvestPressure;
+    }
+    [Serializable]
+    public sealed class EcosystemState
+    {
+        public List<WildlifeSpecies> species = new List<WildlifeSpecies>();
+        public float pollution;
+        public float temperatureAnomaly;
+        public void Advance(float gameDays)
+        {
+            if (gameDays < 0f || float.IsNaN(gameDays) || float.IsInfinity(gameDays))
+                throw new ArgumentOutOfRangeException(nameof(gameDays));
+            if (species == null) species = new List<WildlifeSpecies>();
+            float pollutionPenalty = Mathf.Clamp01(pollution / 100f);
+            for (int i = 0; i < species.Count; i++)
+            {
+                WildlifeSpecies s = species[i];
+                if (s == null) continue;
+                float capacity = Mathf.Max(0f, s.carryingCapacity * Mathf.Clamp01(s.habitatQuality) *
+                    Mathf.Clamp01(s.foodAvailability) * (1f - pollutionPenalty));
+                float pressure = Mathf.Max(0f, s.harvestPressure);
+                float growth = s.growthRate * s.population * (1f - s.population / Mathf.Max(1f, capacity));
+                s.population = Mathf.Clamp(s.population + (growth - pressure) * gameDays, 0f, Mathf.Max(capacity, s.population));
+            }
+        }
+    }
+
+    public static class KnowledgeDiffusion
+    {
+        // Transfers only explicit facts; this is not semantic understanding or source verification.
+        public static int Exchange(IList<HumanAgent> people, float radius, int maxFactsPerPair = 2)
+        {
+            if (people == null) throw new ArgumentNullException(nameof(people));
+            int transfers = 0;
+            for (int i = 0; i < people.Count; i++)
+                for (int j = i + 1; j < people.Count; j++)
+                {
+                    HumanAgent a = people[i], b = people[j];
+                    if (a == null || b == null || Vector3.Distance(a.worldPosition, b.worldPosition) > radius) continue;
+                    transfers += CopyMissing(a, b, maxFactsPerPair);
+                    transfers += CopyMissing(b, a, maxFactsPerPair);
+                }
+            return transfers;
+        }
+        private static int CopyMissing(HumanAgent from, HumanAgent to, int limit)
+        {
+            if (from.knownFacts == null || to.knownFacts == null) return 0;
+            int copied = 0;
+            for (int i = 0; i < from.knownFacts.Count && copied < Mathf.Max(0, limit); i++)
+                if (!string.IsNullOrWhiteSpace(from.knownFacts[i]) && !to.knownFacts.Contains(from.knownFacts[i]))
+                { to.knownFacts.Add(from.knownFacts[i]); copied++; }
+            return copied;
+        }
+    }
+
+    [Serializable]
+    public sealed class GodModeWorldEdits
+    {
+        public float seaLevelOffset;
+        public float globalTemperatureOffset;
+        public float vegetationBoost = 1f;
+        public float resourceMultiplier = 1f;
+        public bool pausedByPlayer;
+        public void AdjustSeaLevel(float delta) { seaLevelOffset = Mathf.Clamp(seaLevelOffset + delta, -1f, 1f); }
+        public void AdjustClimate(float delta) { globalTemperatureOffset = Mathf.Clamp(globalTemperatureOffset + delta, -10f, 10f); }
+        public void SetVegetation(float value) { vegetationBoost = Mathf.Clamp(value, 0f, 5f); }
+        public void SetResourceMultiplier(float value) { resourceMultiplier = Mathf.Clamp(value, 0f, 10f); }
+    }
+
+    [Serializable]
+    public sealed class ExtendedWorldState
+    {
+        public int schemaVersion = 1;
+        public List<NationState> nations = new List<NationState>();
+        public List<DiplomaticRecord> diplomacy = new List<DiplomaticRecord>();
+        public List<WildlifeSpecies> wildlife = new List<WildlifeSpecies>();
+        public float pollution;
+        public float temperatureAnomaly;
+        public GodModeWorldEdits worldEdits = new GodModeWorldEdits();
+        public string ToJson() { return JsonUtility.ToJson(this, true); }
+        public static ExtendedWorldState FromJson(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) throw new ArgumentException("Save JSON is empty.");
+            ExtendedWorldState state = JsonUtility.FromJson<ExtendedWorldState>(json);
+            if (state == null || state.schemaVersion != 1) throw new InvalidOperationException("Unsupported world-state schema.");
+            if (state.nations == null) state.nations = new List<NationState>();
+            if (state.diplomacy == null) state.diplomacy = new List<DiplomaticRecord>();
+            if (state.wildlife == null) state.wildlife = new List<WildlifeSpecies>();
+            if (state.worldEdits == null) state.worldEdits = new GodModeWorldEdits();
+            return state;
+        }
+    }
+}
