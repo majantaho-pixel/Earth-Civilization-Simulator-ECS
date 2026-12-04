@@ -90,6 +90,28 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void NationFormationRequiresPopulationAndSettlementInstitutions()
+        {
+            var state = new ExtendedWorldState();
+            var settlement = new SettlementModel { displayName = "River Town" };
+            settlement.buildings.Add(new SettlementBuilding { kind = SettlementBuildingKind.Shelter });
+            settlement.buildings.Add(new SettlementBuilding { kind = SettlementBuildingKind.Storehouse });
+
+            GovernanceSimulation.Advance(state, settlement, 7, 100f, 100f, 100f, 10f);
+            Assert.AreEqual(0, state.nations.Count);
+
+            GovernanceSimulation.Advance(state, settlement, 8, 100f, 100f, 100f, 10f);
+            Assert.AreEqual(1, state.nations.Count);
+            Assert.AreEqual("River Town Nation", state.nations[0].name);
+            Assert.Greater(state.nations[0].legitimacy, 0.55f);
+
+            state.nations.Add(new NationState { id = "nation_other", name = "Other Nation" });
+            GovernanceSimulation.Advance(state, settlement, 8, 100f, 100f, 100f, 1f);
+            Assert.AreEqual(1, state.diplomacy.Count);
+            Assert.AreEqual(DiplomaticRelation.Neutral, state.diplomacy[0].relation);
+        }
+
+        [Test]
         public void GovernanceAndEcosystemAdvanceDeterministically()
         {
             var government = new GovernanceState();
