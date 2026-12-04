@@ -11,6 +11,7 @@ namespace ECS.Humans
     public sealed class HumanSimulationSystem : MonoBehaviour
     {
         [SerializeField] private SimulationDriver simulation;
+        [SerializeField] private SocialCognitionSystem socialCognition;
         [SerializeField] private bool createTwoFounders = true;
         [SerializeField] private string maleFounderName = "Manu";
         [SerializeField] private string femaleFounderName = "Ira";
@@ -201,13 +202,17 @@ namespace ECS.Humans
                     !string.IsNullOrEmpty(completedResearchId) && technology.IsCompleted(completedResearchId))
                 {
                     string discovery = "Research discovery completed: " + completedResearchId;
+                    var collaboratingResearchers = new List<HumanAgent>();
                     for (int i = 0; i < humans.Count; i++)
                     {
                         HumanAgent researcher = humans[i];
                         if (researcher == null || researcher.currentActivity != HumanActivity.Research) continue;
+                        collaboratingResearchers.Add(researcher);
                         if (researcher.knownFacts == null) researcher.knownFacts = new List<string>();
                         if (!researcher.knownFacts.Contains(discovery)) researcher.knownFacts.Add(discovery);
                     }
+                    if (socialCognition == null) socialCognition = FindFirstObjectByType<SocialCognitionSystem>();
+                    if (socialCognition != null) socialCognition.RecordResearchCollaboration(collaboratingResearchers, completedResearchId);
                 }
             }
         }
