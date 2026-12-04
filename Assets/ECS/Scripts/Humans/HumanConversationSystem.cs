@@ -20,6 +20,7 @@ namespace ECS.Humans
         private float exchangeTimer;
         private string lastConversation = "Approach a person and press E to talk.";
         private string lastSpeaker = "";
+        private GUIStyle dialogueStyle;
         public string LastConversation { get { return lastConversation; } }
         public string LastSpeaker { get { return lastSpeaker; } }
 
@@ -153,9 +154,12 @@ namespace ECS.Humans
         {
             if (player == null || !player.IsFirstPerson) return;
             // Keep dialogue feedback at the top so it never covers the virtual joystick or action buttons.
-            GUIStyle dialogueStyle = new GUIStyle(GUI.skin.box);
-            dialogueStyle.alignment = TextAnchor.MiddleCenter;
-            dialogueStyle.wordWrap = true;
+            if (dialogueStyle == null)
+            {
+                dialogueStyle = new GUIStyle(GUI.skin.box);
+                dialogueStyle.alignment = TextAnchor.MiddleCenter;
+                dialogueStyle.wordWrap = true;
+            }
             dialogueStyle.fontSize = Mathf.Clamp(Screen.width / 70, 11, 16);
             GUI.Box(new Rect(Screen.width * 0.30f, 12f, Screen.width * 0.68f, 54f),
                 lastConversation, dialogueStyle);
