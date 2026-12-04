@@ -51,6 +51,7 @@ namespace ECS.Humans
                     if (string.IsNullOrEmpty(restored.id)) restored.id = System.Guid.NewGuid().ToString("N");
                     if (string.IsNullOrWhiteSpace(restored.displayName)) restored.displayName = "Settler " + (humans.Count + 1);
                     if (restored.needs == null) restored.needs = new HumanNeeds();
+                    if (restored.knownFacts == null) restored.knownFacts = new List<string>();
                     if (restored.personality == null) restored.personality = new HumanPersonality();
                     humans.Add(restored);
                 }
@@ -148,6 +149,7 @@ namespace ECS.Humans
                 human.needs.hunger = Mathf.Clamp(human.needs.hunger + hungerPerGameHour * gameHours, 0f, 100f);
                 human.needs.thirst = Mathf.Clamp(human.needs.thirst + thirstPerGameHour * gameHours, 0f, 100f);
                 human.needs.fatigue = Mathf.Clamp(human.needs.fatigue + fatiguePerGameHour * gameHours, 0f, 100f);
+                if (human.isPlayerControlled) continue;
                 if (human.hasManualDestination && human.needs.hunger < 85f && human.needs.thirst < 85f)
                 {
                     MoveHumanAlongSurface(human, 5f * gameHours);
