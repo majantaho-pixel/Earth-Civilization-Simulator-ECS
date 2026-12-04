@@ -91,16 +91,21 @@ namespace ECS.Humans
 
         public static WorldResourceField CreateStarterField()
         {
+            return CreateStarterField(new Vector3(0f, 1000f, 0f));
+        }
+
+        public static WorldResourceField CreateStarterField(Vector3 surfaceOrigin)
+        {
             return new WorldResourceField(new List<WorldResourceNode>
             {
                 new WorldResourceNode { id = "starter_food_patch", kind = WorldResourceKind.Food,
-                    position = new Vector3(8f, 0f, 3f), amount = 80f, capacity = 120f,
+                    position = surfaceOrigin + new Vector3(8f, 0f, 3f), amount = 80f, capacity = 120f,
                     regenerationPerGameHour = 0.08f, harvestPerGameHour = 12f },
                 new WorldResourceNode { id = "starter_water_source", kind = WorldResourceKind.Water,
-                    position = new Vector3(-7f, 0f, 4f), amount = 100f, capacity = 150f,
+                    position = surfaceOrigin + new Vector3(-7f, 0f, 4f), amount = 100f, capacity = 150f,
                     regenerationPerGameHour = 0.12f, harvestPerGameHour = 18f },
                 new WorldResourceNode { id = "starter_woodland", kind = WorldResourceKind.Wood,
-                    position = new Vector3(3f, 0f, -10f), amount = 160f, capacity = 220f,
+                    position = surfaceOrigin + new Vector3(3f, 0f, -10f), amount = 160f, capacity = 220f,
                     regenerationPerGameHour = 0.025f, harvestPerGameHour = 8f }
             });
         }
