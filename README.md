@@ -21,6 +21,7 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 11 initial continent/ocean relief and biome vertex-colour rendering shader
 - [x] Phase 12 autonomous technology research and version 4 civilization save integration
 - [x] Phase 13 surface-aligned founder/resource placement and primitive human/resource/building visual presenters
+- [x] Phase 14 Observer, God Mode and Human Mode command layer, selected-human focus, speed controls and prototype HUD
 - [x] Unity Editor demo-scene bootstrapper for the implemented systems
 - [ ] Unity editor compilation and test execution (including newly authored technology, settlement, biome and resource-origin tests)
 - [ ] Earth-authentic geographic data, recognizable continent outlines, rivers, terrain streaming and advanced materials
@@ -28,7 +29,8 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [ ] Multi-generation family systems, genetics, learning, population aggregation and advanced civilization systems
 - [ ] Building placement validation, production 3D building prefabs, jobs, construction tools and settlement logistics
 - [ ] Knowledge diffusion, complete technology tree, research UI and era-specific unlock effects
-- [ ] Full regional economy, trade, government, God Mode, Human Mode, diplomacy, warfare and wildlife
+- [ ] Full regional economy, trade, government, diplomacy, warfare and wildlife
+- [ ] Advanced God Mode world editing, full Human Mode character controller and production UI
 - [ ] Complete-world save coverage (environment, diplomacy, economy and world state), Android profiling, APK/AAB release validation
 
 A checked item above means source files have been added, not that a Unity build has been verified. See each phase document for its exact scope and limitations.
@@ -84,5 +86,6 @@ At 1×, one real-world day advances exactly one in-game year of 365 days. The cl
 - [Phase 11 — Planet surface rendering](Documentation/PHASE_11_PLANET_SURFACE.md)
 - [Phase 12 — Autonomous research](Documentation/PHASE_12_AUTONOMOUS_RESEARCH.md)
 - [Phase 13 — Surface presentation](Documentation/PHASE_13_SURFACE_PRESENTATION.md)
+- [Phase 14 — Player control modes](Documentation/PHASE_14_PLAYER_CONTROL_MODES.md)
 - [Delivery roadmap](Documentation/DELIVERY_ROADMAP.md)
 - [Editor demo-scene bootstrapper](Documentation/EDITOR_DEMO_SCENE.md)
