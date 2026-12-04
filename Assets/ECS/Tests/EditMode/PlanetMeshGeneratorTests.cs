@@ -12,6 +12,7 @@ namespace ECS.Tests
         public void GeneratedPlanetHasSurfaceGeometryAndMultipleBiomeColors()
         {
             GameObject planet = new GameObject("PlanetMeshTest");
+            planet.SetActive(false);
             PlanetSettings settings = ScriptableObject.CreateInstance<PlanetSettings>();
             try
             {
@@ -21,6 +22,7 @@ namespace ECS.Tests
                 PlanetMeshGenerator generator = planet.AddComponent<PlanetMeshGenerator>();
                 typeof(PlanetMeshGenerator).GetField("settings", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(generator, settings);
+                planet.SetActive(true);
                 generator.Generate();
 
                 Mesh mesh = planet.GetComponent<MeshFilter>().sharedMesh;
