@@ -149,8 +149,9 @@ namespace ECS.Humans
         private bool TryFindBuildingPosition(out Vector3 position)
         {
             EnsureBuildings();
-            Vector3 normal = center.sqrMagnitude > 0.001f ? center.normalized : Vector3.up;
-            float radius = Mathf.Max(10f, center.magnitude > 0.001f ? center.magnitude : 1000f);
+            if (center.sqrMagnitude <= 0.001f) center = Vector3.up * 1000f;
+            Vector3 normal = center.normalized;
+            float radius = Mathf.Max(10f, center.magnitude);
             Vector3 tangent = Vector3.Cross(normal, Vector3.right).normalized;
             if (tangent.sqrMagnitude < 0.01f)
                 tangent = Vector3.Cross(normal, Vector3.forward).normalized;
