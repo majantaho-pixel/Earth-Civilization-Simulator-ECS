@@ -20,6 +20,7 @@ namespace ECS.Humans
 
         private readonly List<HumanAgent> humans = new List<HumanAgent>();
         private readonly UtilityAiPlanner planner = new UtilityAiPlanner();
+        private double previousTickGameSeconds;
 
         public IReadOnlyList<HumanAgent> Humans => humans;
 
@@ -46,7 +47,9 @@ namespace ECS.Humans
 
         private void OnSimulationTick(long tick, double elapsedGameSeconds)
         {
-            float gameHours = 1f;
+            double elapsedDelta = System.Math.Max(0d, elapsedGameSeconds - previousTickGameSeconds);
+            previousTickGameSeconds = elapsedGameSeconds;
+            float gameHours = (float)(elapsedDelta / 3600d);
             float gameYears = gameHours / (24f * 365f);
 
             for (int i = 0; i < humans.Count; i++)
