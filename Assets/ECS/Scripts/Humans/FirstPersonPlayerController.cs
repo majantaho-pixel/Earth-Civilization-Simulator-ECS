@@ -51,6 +51,7 @@ namespace ECS.Humans
         private Vector2 lookTouchOrigin;
         private Vector2 lookTouchPosition;
         private bool jumpRequested;
+        private bool settingsDirty;
         private Texture2D circleTexture;
         private GUIStyle actionButtonStyle;
         private GUIStyle hintStyle;
@@ -132,16 +133,14 @@ namespace ECS.Humans
         {
             if (float.IsNaN(value) || float.IsInfinity(value)) return;
             touchLookSensitivity = Mathf.Clamp(value, 0.04f, 0.3f);
-            PlayerPrefs.SetFloat("ECS.Player.TouchSensitivity", touchLookSensitivity);
-            PlayerPrefs.Save();
+            settingsDirty = true;
         }
 
         public void SetWalkSpeed(float value)
         {
             if (float.IsNaN(value) || float.IsInfinity(value)) return;
             walkSpeed = Mathf.Clamp(value, 1.5f, 9f);
-            PlayerPrefs.SetFloat("ECS.Player.WalkSpeed", walkSpeed);
-            PlayerPrefs.Save();
+            settingsDirty = true;
         }
 
         public bool TeleportTo(Vector3 worldPoint)
@@ -395,8 +394,28 @@ namespace ECS.Humans
             rightHand.localPosition = new Vector3(0.28f, -0.28f - swing, 0.48f);
         }
 
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) PersistSettings();
+        }
+
+        private void OnApplicationQuit()
+        {
+            PersistSettings();
+        }
+
+        private void PersistSettings()
+        {
+            if (!settingsDirty) return;
+            PlayerPrefs.SetFloat("ECS.Player.TouchSensitivity", touchLookSensitivity);
+            PlayerPrefs.SetFloat("ECS.Player.WalkSpeed", walkSpeed);
+            PlayerPrefs.Save();
+            settingsDirty = false;
+        }
+
         private void OnDestroy()
         {
+            PersistSettings();
             if (circleTexture != null) Destroy(circleTexture);
         }
     }
