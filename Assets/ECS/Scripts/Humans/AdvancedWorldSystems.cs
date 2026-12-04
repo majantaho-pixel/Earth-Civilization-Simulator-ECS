@@ -187,7 +187,8 @@ namespace ECS.Humans
 
             float output = recipe.outputAmount * batches;
             float wages = workers * availableHours * Mathf.Max(0f, wagePerWorkerHour);
-            if (!IsFinite(output) || output <= 0f || !IsFinite(wages)) return false;
+            float updatedTreasury = treasury - wages * (1f - Mathf.Clamp01(taxRate));
+            if (!IsFinite(output) || output <= 0f || !IsFinite(wages) || !IsFinite(updatedTreasury)) return false;
             GoodAmount existingOutput = Find(recipe.outputGood);
             if (existingOutput != null && !IsFinite(existingOutput.amount + output)) return false;
 
@@ -208,7 +209,7 @@ namespace ECS.Humans
             }
 
             Add(recipe.outputGood, output);
-            treasury -= wages * (1f - Mathf.Clamp01(taxRate));
+            treasury = updatedTreasury;
             return true;
         }
 
