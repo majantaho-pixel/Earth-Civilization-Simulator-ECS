@@ -15,19 +15,20 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 5 abstract survival action execution and finite starter resource pool
 - [x] Phase 6 basic pair formation, pregnancy timer and child registration prototype
 - [x] Phase 7 partial local JSON save/load for clock, population, family state and camp resources
-- [x] Phase 8 initial evidence-gated technology progression rules and EditMode tests
+- [x] Phase 8 evidence-gated technology progression, autonomous researcher assignment, material gathering and version 4 save integration
 - [x] Phase 9 finite spatial resource nodes, direct agent movement, harvesting and version 2 save integration
-- [x] Phase 10 settlement model, autonomous shelter/farm/storehouse priorities, worker-driven construction, shelter capacity, farm food production and version 3 save integration
+- [x] Phase 10 settlement model, autonomous shelter/farm/storehouse priorities, worker-driven construction, material gathering, shelter capacity and farm food production
 - [x] Phase 11 initial continent/ocean relief and biome vertex-colour rendering shader
+- [x] Phase 12 autonomous technology research and version 4 civilization save integration
 - [x] Unity Editor demo-scene bootstrapper for the implemented systems
 - [ ] Unity editor compilation and test execution (including newly authored technology, settlement and biome tests)
 - [ ] Earth-authentic geographic data, recognizable continent outlines, rivers, terrain streaming and advanced materials
 - [ ] Terrain-aware pathfinding, spatial perception, physical resource visuals and animations
 - [ ] Multi-generation family systems, genetics, learning, population aggregation and advanced civilization systems
 - [ ] Building placement validation, 3D building prefabs, jobs, construction tools and settlement logistics
-- [ ] Research-point generation, knowledge diffusion, complete technology tree and era integration
+- [ ] Knowledge diffusion, complete technology tree, research UI and era-specific unlock effects
 - [ ] Full regional economy, trade, government, God Mode, Human Mode and wildlife
-- [ ] Complete-world save coverage (technology, settlement, environment and world state), Android profiling, APK/AAB release validation
+- [ ] Complete-world save coverage (environment, diplomacy, economy and world state), Android profiling, APK/AAB release validation
 
 A checked item above means source files have been added, not that a Unity build has been verified. See each phase document for its exact scope and limitations.
 
@@ -80,5 +81,6 @@ At 1×, one real-world day advances exactly one in-game year of 365 days. The cl
 - [Phase 9 — World resources](Documentation/PHASE_9_WORLD_RESOURCES.md)
 - [Phase 10 — Settlements](Documentation/PHASE_10_SETTLEMENTS.md)
 - [Phase 11 — Planet surface rendering](Documentation/PHASE_11_PLANET_SURFACE.md)
+- [Phase 12 — Autonomous research](Documentation/PHASE_8_TECHNOLOGY_PROGRESSION.md)
 - [Delivery roadmap](Documentation/DELIVERY_ROADMAP.md)
 - [Editor demo-scene bootstrapper](Documentation/EDITOR_DEMO_SCENE.md)
