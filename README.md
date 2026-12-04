@@ -41,13 +41,19 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 
 A checked item above means source files have been added, not that a Unity build has been verified. See each phase document for its exact scope and limitations.
 
+## New pending-stage foundations (not yet accepted as complete)
+
+The latest increment adds approximate offline continent/river reference data, caller-driven spherical A* pathfinding, building placement validation, recipe-based production with basic wages/tax accounting, nation/diplomacy data models, a bounded wildlife population model, proximity knowledge diffusion, God Mode world-edit parameters, and a separate versioned extended-world JSON model. EditMode tests have been authored for these additions.
+
+These are foundations, not finished production systems. In particular, the geographic outlines are coarse approximations; pathfinding is not yet wired into NPC movement; the new systems are not yet scheduled by the main simulation driver; and extended-world JSON is not yet integrated into the primary save/migration pipeline. The corresponding unchecked delivery items below therefore remain unchecked. See [pending-stage foundations and acceptance gates](Documentation/PENDING_STAGE_FOUNDATIONS.md).
+
 ## Repository layout
 
 - `Assets/ECS/Scripts/Core` — clock, settings and simulation driver
-- `Assets/ECS/Scripts/Planet` — planet mesh and biome foundation
+- `Assets/ECS/Scripts/Planet` — planet mesh, biome foundation and approximate Earth-inspired geographic masks
 - `Assets/ECS/Scripts/Camera` — planetary navigation
-- `Assets/ECS/Scripts/Humans` — human AI/actions, family prototype, spatial gathering, settlement construction, autonomous research, market economy, first-person player, conversation/knowledge exchange, social cognition, visual presenters, control modes and local persistence
-- `Assets/ECS/Tests/EditMode` — clock, human action, family, technology, resource, settlement, biome, planet-mesh, player-control, knowledge-exchange, social-cognition and demo-scene integration tests
+- `Assets/ECS/Scripts/Humans` — human AI/actions, family prototype, spatial gathering, settlement construction, autonomous research, market economy, first-person player, conversation/knowledge exchange, social cognition, visual presenters, control modes, social cognition, pending-stage pathfinding/economy/governance/ecology models and local persistence
+- `Assets/ECS/Tests/EditMode` — clock, human action, family, technology, resource, settlement, biome, planet-mesh, player-control, knowledge-exchange, social-cognition, advanced-world-system and demo-scene integration tests
 - `Documentation` — requirements, phase setup and acceptance criteria
 
 ## Unity setup
@@ -107,4 +113,5 @@ At 1×, one real-world day advances exactly one in-game year of 365 days. The cl
 - [Phase 16 — Player embodiment and social AI](Documentation/PHASE_16_PLAYER_EMBODIMENT_AND_SOCIAL_AI.md)
 - [Phase 17 — Deeper social cognition](Documentation/PHASE_17_DEEPER_SOCIAL_COGNITION.md)
 - [Delivery roadmap](Documentation/DELIVERY_ROADMAP.md)
+- [Pending-stage foundations and acceptance gates](Documentation/PENDING_STAGE_FOUNDATIONS.md)
 - [Editor demo-scene bootstrapper](Documentation/EDITOR_DEMO_SCENE.md)
