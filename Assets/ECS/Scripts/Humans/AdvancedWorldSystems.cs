@@ -440,11 +440,20 @@ namespace ECS.Humans
 
         public void Advance(double elapsedGameSeconds)
         {
-            if (saveSystem != null && saveSystem.ExtendedState != null)
-                state = saveSystem.ExtendedState;
+            if (double.IsNaN(elapsedGameSeconds) || double.IsInfinity(elapsedGameSeconds)) return;
+            ExtendedWorldState latestState = saveSystem != null ? saveSystem.ExtendedState : null;
+            if (latestState != null && !object.ReferenceEquals(latestState, state))
+            {
+                state = latestState;
+                NormalizeState();
+                previousGameSeconds = elapsedGameSeconds;
+                knowledgeAccumulatorSeconds = 0d;
+                ApplyPlanetParameters();
+                return;
+            }
             if (state == null) state = new ExtendedWorldState();
-            if (double.IsNaN(elapsedGameSeconds) || double.IsInfinity(elapsedGameSeconds) ||
-                elapsedGameSeconds < previousGameSeconds) return;
+            NormalizeState();
+            if (elapsedGameSeconds < previousGameSeconds) return;
 
             double deltaSeconds = elapsedGameSeconds - previousGameSeconds;
             previousGameSeconds = elapsedGameSeconds;
