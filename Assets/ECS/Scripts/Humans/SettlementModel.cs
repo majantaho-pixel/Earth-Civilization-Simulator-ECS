@@ -106,6 +106,7 @@ namespace ECS.Humans
                 return false;
             }
             if (center.sqrMagnitude <= 0.001f) center = Vector3.up * 1000f;
+            EnsureBuildings();
 
             var occupied = new List<Vector3>();
             for (int i = 0; i < buildings.Count; i++)
