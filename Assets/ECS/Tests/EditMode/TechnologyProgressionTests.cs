@@ -40,6 +40,21 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void AutonomousResearchFindsNextEligibleTechnologyAndMaterialCost()
+        {
+            var tech = new TechnologyProgression();
+            var resources = new HumanResourcePool { wood = 0f };
+            string reason;
+            Assert.IsTrue(tech.TryBeginNextAvailable(2, resources, out reason));
+            Assert.AreEqual("stone_tools", tech.ActiveResearchId);
+            Assert.IsTrue(tech.AddResearchPoints(10f));
+            Assert.AreEqual(2f, tech.GetNextResearchWoodRequirement(2));
+            resources.wood = 2f;
+            Assert.IsTrue(tech.TryBeginNextAvailable(2, resources, out reason));
+            Assert.AreEqual("controlled_fire", tech.ActiveResearchId);
+        }
+
+        [Test]
         public void ResearchProgressIsClampedAndInvalidPointsAreRejected()
         {
             var tech = new TechnologyProgression();
