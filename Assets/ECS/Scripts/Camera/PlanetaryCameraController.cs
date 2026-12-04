@@ -193,9 +193,6 @@ namespace ECS.CameraSystem
 
         private void ApplyCameraPose()
         {
-            if (orbitTarget != null && desiredTarget == Vector3.zero)
-                desiredTarget = orbitTarget.position;
-
             Vector3 currentTarget = Vector3.SmoothDamp(
                 controlledCamera.transform.position + controlledCamera.transform.forward * distance,
                 desiredTarget, ref targetVelocity, smoothTime);
