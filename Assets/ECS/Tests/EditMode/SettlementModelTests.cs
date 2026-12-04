@@ -50,6 +50,26 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void GodModePlacementValidatesSurfaceAndPersistsRequestedPosition()
+        {
+            var center = UnityEngine.Vector3.up * 1000f;
+            var candidate = new UnityEngine.Vector3(10f, 999.95f, 0f).normalized * 1000f;
+            var settlement = new SettlementModel { center = center };
+            var stock = new HumanResourcePool { wood = 50f };
+            string reason;
+
+            Assert.IsFalse(settlement.QueueConstructionAt(SettlementBuildingKind.Shelter, 2,
+                stock, candidate, candidate.normalized, true, out reason));
+            Assert.AreEqual(50f, stock.wood);
+
+            Assert.IsTrue(settlement.QueueConstructionAt(SettlementBuildingKind.Shelter, 2,
+                stock, candidate, candidate.normalized, false, out reason));
+            Assert.IsTrue(settlement.activeProject.hasRequestedPosition);
+            Assert.IsTrue(settlement.AdvanceConstruction(8f, 1));
+            Assert.AreEqual(candidate, settlement.buildings[0].position);
+        }
+
+        [Test]
         public void OnlyOneProjectCanBeActive()
         {
             var settlement = new SettlementModel();
