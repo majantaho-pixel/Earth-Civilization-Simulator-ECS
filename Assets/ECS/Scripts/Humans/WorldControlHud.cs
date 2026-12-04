@@ -7,12 +7,14 @@ namespace ECS.Humans
     {
         [SerializeField] private WorldControlSystem controls;
         [SerializeField] private HumanSimulationSystem population;
+        [SerializeField] private FirstPersonPlayerController player;
         private string renameInput = string.Empty;
 
         private void Start()
         {
             if (controls == null) controls = FindFirstObjectByType<WorldControlSystem>();
             if (population == null) population = FindFirstObjectByType<HumanSimulationSystem>();
+            if (player == null) player = FindFirstObjectByType<FirstPersonPlayerController>();
         }
 
         private readonly Rect panelRect = new Rect(12f, 12f, 280f, 450f);
@@ -44,7 +46,7 @@ namespace ECS.Humans
 
         private void OnGUI()
         {
-            if (controls == null || population == null) return;
+            if (controls == null || population == null || (player != null && player.IsFirstPerson)) return;
             GUILayout.BeginArea(panelRect, GUI.skin.box);
             GUILayout.Label("EARTH CIVILIZATION SIMULATOR");
             GUILayout.Label("Mode: " + controls.Mode);
