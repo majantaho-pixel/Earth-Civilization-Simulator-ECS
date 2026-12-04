@@ -117,7 +117,7 @@ namespace ECS.Humans
             if (record.researchPoints >= definition.ResearchCost)
             {
                 record.completed = true;
-                if (definition.Era > CurrentEra) CurrentEra = definition.Era;
+                if ((int)definition.Era > (int)CurrentEra) CurrentEra = definition.Era;
                 ActiveResearchId = null;
             }
             return true;
