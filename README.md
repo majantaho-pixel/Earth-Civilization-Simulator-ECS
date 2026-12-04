@@ -23,6 +23,7 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [x] Phase 13 surface-aligned founder/resource placement and primitive human/resource/building visual presenters
 - [x] Phase 14 Observer, God Mode and Human Mode command layer, selected-human focus, speed controls and prototype HUD
 - [x] Phase 15 settlement market foundation: food/water/wood inventories, treasury, scarcity pricing, atomic buy/sell trades, bounded transaction history and save format v6
+- [x] Phase 16 first-person player identity, spherical walking/jump prototype, surface teleport, proximity dialogue, player work participation and autonomous nearby knowledge exchange foundation
 - [x] Unity Editor demo-scene bootstrapper for the implemented systems
 - [ ] Unity editor compilation and test execution (including newly authored technology, settlement, biome, planet-mesh, resource-origin and control-mode tests)
 - [ ] Earth-authentic geographic data, recognizable continent outlines, rivers, terrain streaming and advanced materials
@@ -32,7 +33,9 @@ Offline-first planetary civilization simulation for Unity 6 LTS, C#, URP and And
 - [ ] Knowledge diffusion, complete technology tree, research UI and era-specific unlock effects
 - [ ] Autonomous production chains, wages, taxes, merchant agents, transport costs and multi-settlement trade
 - [ ] Government, diplomacy, warfare and wildlife
-- [ ] Advanced God Mode world editing, full Human Mode character controller and production UI
+- [ ] Production first-person character controller, realistic hands/tools, object interaction, crafting and mobile touch controls
+- [ ] Open-ended dialogue AI, persistent social relationships, evidence-based knowledge graphs and collaborative research workflows
+- [ ] Advanced God Mode world editing and production UI
 - [ ] Complete-world save coverage (environment, diplomacy, economy and world state), Android profiling, APK/AAB release validation
 
 A checked item above means source files have been added, not that a Unity build has been verified. See each phase document for its exact scope and limitations.
@@ -42,7 +45,7 @@ A checked item above means source files have been added, not that a Unity build 
 - `Assets/ECS/Scripts/Core` — clock, settings and simulation driver
 - `Assets/ECS/Scripts/Planet` — planet mesh and biome foundation
 - `Assets/ECS/Scripts/Camera` — planetary navigation
-- `Assets/ECS/Scripts/Humans` — human AI/actions, family prototype, spatial gathering, settlement construction, autonomous research, market economy, visual presenters, control modes and local persistence
+- `Assets/ECS/Scripts/Humans` — human AI/actions, family prototype, spatial gathering, settlement construction, autonomous research, market economy, first-person player, conversation/knowledge exchange, visual presenters, control modes and local persistence
 - `Assets/ECS/Tests/EditMode` — clock, human action, family, technology, resource, settlement, biome, planet-mesh and player-control tests
 - `Documentation` — requirements, phase setup and acceptance criteria
 
@@ -90,5 +93,6 @@ At 1×, one real-world day advances exactly one in-game year of 365 days. The cl
 - [Phase 13 — Surface presentation](Documentation/PHASE_13_SURFACE_PRESENTATION.md)
 - [Phase 14 — Player control modes](Documentation/PHASE_14_PLAYER_CONTROL_MODES.md)
 - [Phase 15 — Settlement market and trade](Documentation/PHASE_15_MARKET_ECONOMY.md)
+- [Phase 16 — Player embodiment and social AI](Documentation/PHASE_16_PLAYER_EMBODIMENT_AND_SOCIAL_AI.md)
 - [Delivery roadmap](Documentation/DELIVERY_ROADMAP.md)
 - [Editor demo-scene bootstrapper](Documentation/EDITOR_DEMO_SCENE.md)
