@@ -96,6 +96,18 @@ namespace ECS.EditorTools
             visualObject.FindProperty("planet").objectReferenceValue = generator;
             visualObject.ApplyModifiedPropertiesWithoutUndo();
 
+            WorldControlSystem controls = simulationRoot.AddComponent<WorldControlSystem>();
+            var controlObject = new SerializedObject(controls);
+            controlObject.FindProperty("population").objectReferenceValue = humans;
+            controlObject.FindProperty("simulation").objectReferenceValue = driver;
+            controlObject.FindProperty("planetaryCamera").objectReferenceValue = camera.GetComponent<PlanetaryCameraController>();
+            controlObject.ApplyModifiedPropertiesWithoutUndo();
+            WorldControlHud hud = simulationRoot.AddComponent<WorldControlHud>();
+            var hudObject = new SerializedObject(hud);
+            hudObject.FindProperty("controls").objectReferenceValue = controls;
+            hudObject.FindProperty("population").objectReferenceValue = humans;
+            hudObject.ApplyModifiedPropertiesWithoutUndo();
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenesFolder + "/ECS_Demo.unity");
             AssetDatabase.SaveAssets();
