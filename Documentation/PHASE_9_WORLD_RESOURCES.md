@@ -15,4 +15,4 @@ The starter nodes currently use local prototype coordinates around the founders.
 
 ## Integration
 
-The field and executor are standalone components at this stage. The next integration step is to connect them to HumanSimulationSystem, save/load, settlement storage and biome placement in a Unity scene. Unity compilation and EditMode execution remain required.
+The field and executor are connected to `HumanSimulationSystem`: agents select a resource type through the utility planner, travel towards the nearest matching node, harvest only within interaction range, and transfer stock into camp storage. Resource-node stock is included in save format version 2. Version 1 saves remain accepted; when loading an older save, the default starter field is retained. Unity compilation and EditMode execution remain required.
